@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false   # pip-installed code can't read the write token from .git/config
       - name: Download latest builds
         run: |
           curl -fsSL https://raw.githubusercontent.com/ClamPowder/Account-Deletions/main/dist/accounts.json -o deletions.json
