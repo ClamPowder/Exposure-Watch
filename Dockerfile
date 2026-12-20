@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY static ./static
-COPY brokers.yaml deletions.json ./
+COPY brokers.yaml deletions.json ca-brokers.json ./
 
 RUN useradd -r -u 10001 ew && mkdir -p /data && chown ew /data
 USER ew

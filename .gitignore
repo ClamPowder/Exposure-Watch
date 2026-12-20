@@ -1,0 +1,20 @@
+# Secrets and personal data: never commit these
+.env
+.env.*
+!.env.example
+config.yaml
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
