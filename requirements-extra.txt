@@ -1,2 +1,2 @@
 # Optional: Maigret username search (heavier install; the app works without it)
-maigret>=0.5
+maigret>=0.6.7

@@ -1,9 +1,9 @@
-fastapi>=0.110
-uvicorn[standard]>=0.29
-httpx>=0.27
-dnspython>=2.6
-PyYAML>=6.0
+fastapi>=0.168.1
+uvicorn[standard]>=0.58.0
+httpx>=0.29.0
+dnspython>=2.9.2
+PyYAML>=6.0.5
 holehe==1.61
-python-dotenv>=1.0
-phonenumbers>=8.13
+python-dotenv>=1.2.4
+phonenumbers>=9.0.45
 ignorant==1.2
