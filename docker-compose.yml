@@ -1,0 +1,16 @@
+services:
+  exposurewatch:
+    build: .
+    container_name: exposurewatch
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      EW_CONFIG: /config/config.yaml
+      EW_BROKERS: /config/brokers.yaml
+    volumes:
+      - ./data:/data
+      - ./config.yaml:/config/config.yaml:ro
+      - ./brokers.yaml:/config/brokers.yaml:ro
+    # LAN/Tailscale only. Don't port-forward this to the internet.
+    ports:
+      - "127.0.0.1:8088:8088"   # change to "8088:8088" (or your Tailscale IP) to reach it from other devices

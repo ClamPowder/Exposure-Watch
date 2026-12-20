@@ -1,0 +1,39 @@
+# People-search / data broker catalogue.
+# Opt-out URLs change often — confirm each before relying on it, and add brokers you find.
+# Fields:
+#   id, name, domain, alt_domains, parent (one opt-out often covers the whole parent family),
+#   optout_url, method: form | email | phone | carrier, email (for method: email),
+#   regions: [us, ca], searchable (include in name scan), notes
+brokers:
+  # --- PeopleConnect family: one suppression request covers all of these
+  - {id: intelius, name: Intelius, domain: intelius.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+  - {id: instantcheckmate, name: Instant Checkmate, domain: instantcheckmate.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+  - {id: truthfinder, name: TruthFinder, domain: truthfinder.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+  - {id: zabasearch, name: ZabaSearch, domain: zabasearch.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+  - {id: anywho, name: AnyWho, domain: anywho.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+  - {id: addresses, name: Addresses.com, domain: addresses.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+  - {id: ussearch, name: US Search, domain: ussearch.com, parent: PeopleConnect, optout_url: "https://suppression.peopleconnect.us/login", method: form, regions: [us]}
+
+  # --- The Lifetime Value Co. family
+  - {id: beenverified, name: BeenVerified, domain: beenverified.com, parent: The Lifetime Value Co., optout_url: "https://www.beenverified.com/app/optout/search", method: form, regions: [us]}
+  - {id: peoplelooker, name: PeopleLooker, domain: peoplelooker.com, parent: The Lifetime Value Co., optout_url: "https://www.beenverified.com/app/optout/search", method: form, regions: [us]}
+
+  # --- Independents
+  - {id: whitepages, name: Whitepages, domain: whitepages.com, alt_domains: [whitepages.ca], optout_url: "https://www.whitepages.com/suppression-requests", method: form, regions: [us, ca], notes: "Requires phone verification call."}
+  - {id: spokeo, name: Spokeo, domain: spokeo.com, optout_url: "https://www.spokeo.com/optout", method: form, regions: [us], notes: "Paste the listing URL; confirm via email link."}
+  - {id: radaris, name: Radaris, domain: radaris.com, alt_domains: [radaris.ca], optout_url: "https://radaris.com/control/privacy", method: form, regions: [us, ca]}
+  - {id: fastpeoplesearch, name: FastPeopleSearch, domain: fastpeoplesearch.com, optout_url: "https://www.fastpeoplesearch.com/removal", method: form, regions: [us]}
+  - {id: truepeoplesearch, name: TruePeopleSearch, domain: truepeoplesearch.com, optout_url: "https://www.truepeoplesearch.com/removal", method: form, regions: [us]}
+  - {id: nuwber, name: Nuwber, domain: nuwber.com, alt_domains: [nuwber.ca], optout_url: "https://nuwber.com/removal/link", method: form, regions: [us, ca]}
+  - {id: peoplefinders, name: PeopleFinders, domain: peoplefinders.com, optout_url: "https://www.peoplefinders.com/opt-out", method: form, regions: [us]}
+  - {id: thatsthem, name: ThatsThem, domain: thatsthem.com, optout_url: "https://thatsthem.com/optout", method: form, regions: [us]}
+  - {id: clustrmaps, name: ClustrMaps, domain: clustrmaps.com, optout_url: "https://clustrmaps.com/bl/opt-out", method: form, regions: [us]}
+  - {id: peekyou, name: PeekYou, domain: peekyou.com, optout_url: "https://www.peekyou.com/about/contact/optout", method: form, regions: [us, ca]}
+  - {id: smartbackgroundchecks, name: SmartBackgroundChecks, domain: smartbackgroundchecks.com, optout_url: "https://www.smartbackgroundchecks.com/optout", method: form, regions: [us]}
+  - {id: usphonebook, name: USPhoneBook, domain: usphonebook.com, optout_url: "https://www.usphonebook.com/opt-out", method: form, regions: [us]}
+  - {id: peoplesearch123, name: PeopleSearch123, domain: peoplesearch123.com, parent: Private Records LLC, optout_url: "https://www.peoplesearch123.com/api/helper/optOutLight/search", method: form, regions: [us]}
+  - {id: mylife, name: MyLife, domain: mylife.com, optout_url: "https://www.mylife.com/privacy-policy", method: form, regions: [us], notes: "Find the current removal link in their privacy policy."}
+
+  # --- Canadian directories (listings usually come from your phone carrier's directory feed)
+  - {id: canada411, name: Canada411, domain: canada411.ca, optout_url: "https://www.canada411.ca", method: carrier, regions: [ca], notes: "Ask your phone provider to make the number unlisted; then request removal from the listing page."}
+  - {id: 411ca, name: 411.ca, domain: 411.ca, optout_url: "https://411.ca", method: carrier, regions: [ca], notes: "Same as Canada411 — carrier unlisting first."}

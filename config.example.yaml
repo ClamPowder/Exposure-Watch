@@ -1,0 +1,44 @@
+# Copy to config.yaml. Secrets are better kept in .env (see .env.example) — env vars override this file.
+
+scan_interval_hours: 24
+
+# Keep full leaked passwords in the database so you can reveal them in the UI.
+# Set false to store only the masked form (you'll still see 'Map••••' and whether it's in circulation).
+store_secrets: true
+
+# Dashboard shows leaked values (passwords, DOB, usernames) in full by default. The "Show/Mask values"
+# button overrides this per browser. Printed reports are always masked.
+mask_values: true
+
+# HIBP stealer-log endpoints only work on plans that include them.
+hibp_stealer_logs: false
+
+# DeHashed charges 1 credit per query (one per email/username). Scheduled lookups run this often;
+# the Run button on the Scans page always runs it immediately.
+dehashed_interval_days: 7
+
+# Username Search (WhatsMyName + Maigret) checks ~700+ sites per username; weekly is plenty.
+username_interval_days: 7
+wmn_include_nsfw: false
+
+# Internet Exposure: your public IP is detected automatically each run. To pin it instead:
+# home_ips: [203.0.113.7]
+detect_public_ip: true
+
+# Domain Exposure uses 1 Shodan query credit per domain per run.
+domain_interval_days: 7
+
+# Intelligence X (leak files, pastes, dark web). Free accounts have small daily credits.
+intelx_interval_days: 7
+
+# WiGLE (home Wi-Fi location). Wardriving data changes slowly and free accounts get few queries a day.
+wigle_interval_days: 30
+
+# Identities are created on first start if the database is empty. After that, manage them in the UI.
+identities:
+  - name: Your Name
+    location: Springfield, Ontario
+    emails:
+      - you@example.com
+    usernames:
+      - yourhandle

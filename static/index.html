@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Exposure Watch</title>
+<style>
+:root {
+  --bg: #0d1119; --side: #0f141e; --card: #151b26; --card2: #1a2130; --border: #232b3a; --row: #1d2431;
+  --text: #e7eaf0; --muted: #8b94a7; --dim: #5f687b;
+  --accent: #f0654c; --cyan: #3bb6e6; --green: #4fcf8a; --amber: #f2b24c; --blue: #6aaeff;
+  --crit: #ff5d4a; --high: #ff8a4c; --med: #f2b24c; --low: #6aaeff; --info: #8b94a7;
+  --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14.5px/1.45 var(--sans); }
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; }
+.layout { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+aside { background: var(--side); border-right: 1px solid var(--border); padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh; }
+.idlist { display: grid; gap: 4px; }
+.idlist .lbl { color: var(--dim); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; padding: 0 8px 4px; display: flex; justify-content: space-between; }
+.idlist .lbl a { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.id-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; text-align: left; background: none; border: 1px solid transparent;
+  color: var(--muted); border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; width: 100%; }
+.id-item:hover { background: var(--card); color: var(--text); }
+.id-item.active { background: var(--card2); border-color: var(--cyan); color: var(--text); }
+.id-item .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.id-item .e { grid-column: 1; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.id-item .sc { grid-row: 1 / span 2; grid-column: 2; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--row); }
+.whose { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; padding: 0 8px; }
+.brand svg { flex: none; }
+nav { display: grid; gap: 2px; }
+nav a { color: var(--muted); padding: 8px 10px; border-radius: 8px; display: flex; gap: 10px; align-items: center; }
+nav a:hover { background: var(--card); color: var(--text); text-decoration: none; }
+nav a.active { background: var(--card2); color: var(--text); }
+nav .count { margin-left: auto; font-size: 12px; background: #3a1d1f; color: var(--crit); padding: 0 7px; border-radius: 999px; }
+select, input, textarea { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; width: 100%; }
+textarea { font-family: var(--mono); font-size: 13px; }
+label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.side-foot { margin-top: auto; font-size: 12px; color: var(--dim); padding: 0 8px; }
+main { padding: 28px 32px 64px; max-width: 1440px; width: 100%; min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.top h1 { margin: 0; font-size: 24px; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); text-decoration: none; }
+.btn.primary { background: var(--cyan); color: #06121a; border-color: var(--cyan); font-weight: 600; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.grid { display: grid; gap: 20px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g4 { grid-template-columns: repeat(4, 1fr); } .g32 { grid-template-columns: 3fr 2fr; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 10px; }
+.card-head h2 { margin: 0; font-size: 19px; font-weight: 650; }
+.card-head p { margin: 2px 0 0; color: var(--muted); }
+.kpi .label { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.kpi .num { font-size: 34px; font-weight: 700; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi .sub { color: var(--muted); font-size: 13px; }
+.pill { border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: 13px; white-space: nowrap; display: inline-block; }
+.sev-critical { background: #3a1d1f; color: var(--crit); } .sev-high { background: #3a2520; color: var(--high); }
+.sev-medium { background: #3a3020; color: var(--med); } .sev-low { background: #1d2a3a; color: var(--low); }
+.sev-info { background: #232a36; color: var(--info); }
+.rows { display: grid; }
+.row { display: grid; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--row); min-width: 0; }
+.row:last-child { border-bottom: 0; }
+.kv .row { grid-template-columns: 150px 1fr auto; }
+.tl .row { grid-template-columns: 64px 1fr auto; }
+.val { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hot { color: var(--accent); }
+.reveal { cursor: pointer; } .reveal:hover { text-decoration: underline dotted; }
+.year { font-family: var(--mono); color: var(--cyan); }
+.src { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
+.live { color: var(--accent); } .live::before { content: "●"; margin-right: 6px; font-size: 10px; vertical-align: 1px; }
+.muted { color: var(--muted); } .dim { color: var(--dim); }
+.empty { color: var(--muted); padding: 18px 0; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--dim); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border); }
+td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--row); vertical-align: middle; overflow-wrap: anywhere; }
+.card { overflow-x: auto; }                     /* safety net: a table can never spill out of its card */
+.ftable { table-layout: fixed; }
+.ftable .val { display: block; }
+.nowrap { white-space: nowrap; }
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 1350px) { .ftable .c-seen { display: none; } }
+@media (max-width: 1000px) { .ftable .c-status { display: none; } }
+tr:last-child td { border-bottom: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--muted); font-size: 13px; background: none; }
+.pat { border-top: 1px solid var(--border); }
+.pat summary { display: grid; grid-template-columns: 90px minmax(140px, 1fr) 90px 100px 100px; gap: 4px 12px; align-items: center; padding: 12px 4px; cursor: pointer; list-style: none; }
+.pat summary .tags { grid-column: 2 / -1; }
+.pat summary .tags:empty { display: none; }
+.pat summary::-webkit-details-marker { display: none; }
+.pat summary:hover { background: var(--card2); }
+.pat .base { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; overflow-wrap: anywhere; }
+.pat .vars { padding: 4px 4px 14px 102px; display: grid; gap: 6px; }
+.pat .vars div { display: grid; grid-template-columns: minmax(140px, 1fr) 2fr 90px; gap: 12px; font-size: 13.5px; }
+.tag { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; font-size: 12px; color: var(--muted); margin: 2px 4px 2px 0; }
+.tag.warn { border-color: var(--amber); color: var(--amber); }
+.trait { display: grid; grid-template-columns: 180px 1fr 44px; gap: 10px; align-items: center; margin: 8px 0; font-size: 13.5px; }
+.trait .bar { height: 8px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+.trait .bar i { display: block; height: 100%; background: var(--amber); }
+@media (max-width: 900px) { .pat summary { grid-template-columns: 80px 1fr 80px; } .pat summary > :nth-child(4), .pat summary > :nth-child(5) { display: none; } .pat .vars { padding-left: 4px; } .pat .vars div { grid-template-columns: 1fr; gap: 2px; } }
+.chip.on { color: var(--text); border-color: var(--cyan); background: #12303d; }
+.status { font-size: 12.5px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; display: inline-block; }
+.st-ok, .st-removed, .st-fixed { color: var(--green); border-color: #24513a; }
+.st-partial, .st-in_review, .st-accepted { color: var(--amber); border-color: #5a4520; }
+.st-sent, .st-running { color: var(--blue); border-color: #24405f; }
+.st-error, .st-found, .st-relisted, .st-open { color: var(--accent); border-color: #5a2a22; }
+.st-skipped, .st-not_listed { color: var(--muted); }
+.score-ring { display: flex; align-items: center; gap: 20px; }
+.fp-bar { display: flex; gap: 10px; align-items: center; padding: 12px 14px; margin-bottom: 10px; flex-wrap: wrap; overflow: visible; }
+.fp-bar input[type=search] { width: 320px; } .fp-bar select { width: auto; }
+.fp-check { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; } .fp-check input { width: auto; }
+.fp-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.fp-legend .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.fp-legend .chip:not(.on) { opacity: .45; text-decoration: line-through; }
+.fp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); gap: 16px; height: calc(100vh - 300px); min-height: 520px; }
+.fp-stage svg { display: block; position: absolute; inset: 0; }
+.fp-stage { position: relative; padding: 0; overflow: hidden; touch-action: none; cursor: grab; }
+.fp-stage:active { cursor: grabbing; }
+.fp-zoom { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; z-index: 2; }
+.fp-zoom .btn { background: var(--card2); }
+.fp-panel { overflow: auto; }
+.fp-list { display: grid; gap: 8px; }
+.fp-item { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--row); border-radius: 10px; }
+.fp-item .btn { justify-self: start; }
+.fp-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12.5px; align-items: baseline; }
+.fp-meta .val { max-width: 100%; }
+.fp-node:hover circle { stroke: var(--text); }
+@media (max-width: 1100px) { .fp-wrap { grid-template-columns: 1fr; grid-template-rows: 620px auto; height: auto; } .fp-panel { max-height: 520px; } }
+.foot-row { display: flex; gap: 12px; align-items: center; padding-top: 14px; border-top: 1px solid var(--row); margin-top: 4px; }
+.feed { display: grid; gap: 10px; max-height: 340px; overflow: auto; }
+.feed div { display: grid; grid-template-columns: 80px 1fr; gap: 10px; font-size: 13.5px; }
+.drawer-bg { position: fixed; inset: 0; background: #0009; display: none; z-index: 10; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--card); border-left: 1px solid var(--border); padding: 26px; overflow: auto; transform: translateX(100%); transition: transform .2s; z-index: 11; }
+.open .drawer-bg { display: block; } .open .drawer { transform: none; }
+.drawer h3 { margin: 0 0 4px; font-size: 20px; }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 10px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+.steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--card2); border: 1px solid var(--border); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+pre.details { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.modal-bg { position: fixed; inset: 0; background: #000a; display: none; place-items: center; z-index: 30; }
+.modal-bg.show { display: grid; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; width: min(460px, 92vw); }
+.modal h3 { margin: 0 0 6px; } .modal p { margin: 0 0 12px; white-space: pre-line; }
+.btn.danger { background: #3a1d1f; color: var(--crit); border-color: #5a2a22; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--card2); border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; z-index: 20; display: none; }
+.banner { background: #12303d; border: 1px solid #1f5168; color: var(--text); padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; display: flex; gap: 10px; align-items: center; }
+.spin { width: 12px; height: 12px; border: 2px solid var(--cyan); border-right-color: transparent; border-radius: 50%; animation: sp .8s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } aside { position: static; height: auto; } .g2, .g4, .g32, .form-grid { grid-template-columns: 1fr; } main { padding: 20px; } .kv .row { grid-template-columns: 1fr auto; } }
+
+/* ---------- report / print ---------- */
+.report { background: #fff; color: #161a22; border-radius: 12px; padding: 48px; }
+.report h1 { font-size: 30px; margin: 0; } .report h2 { font-size: 20px; margin: 34px 0 6px; }
+.report .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #6b7385; }
+.report .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 26px 0; }
+.report .meta div span { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #6b7385; }
+.report th { color: #6b7385; border-color: #d9dde5; } .report td { border-color: #eceef3; }
+.report .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.report .kpis div { border: 1px solid #e1e4ea; border-radius: 10px; padding: 14px; }
+.report .kpis b { display: block; font-size: 26px; }
+.report .muted { color: #6b7385; }
+.report .sev-critical { background: #fde3df; color: #b4271a; } .report .sev-high { background: #fde9df; color: #b4521a; }
+.report .sev-medium { background: #fdf2dc; color: #8a5a00; } .report .sev-low { background: #e2eefc; color: #1d5bb3; } .report .sev-info { background: #eceef2; color: #4d5566; }
+.report .val { color: #b4271a; }
+.page-break { break-before: page; }
+@media print {
+  body { background: #fff; } aside, .top, .no-print, .toast, #drawer-wrap { display: none !important; }
+  .report table, .report .kpis { width: 100%; } .report .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .layout { display: block; } main { padding: 0; max-width: none; }
+  .report { padding: 0; border-radius: 0; }
+  @page { margin: 16mm 14mm; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3bb6e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><circle cx="12" cy="11" r="3"/><path d="M12 14v3"/></svg>
+      Exposure Watch
+    </div>
+    <div class="idlist" id="idlist"></div>
+    <nav id="nav"></nav>
+    <div class="side-foot" id="sidefoot"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="drawer-wrap"><div class="drawer-bg" onclick="closeDrawer()"></div><div class="drawer" id="drawer"></div></div>
+<div class="toast" id="toast"></div>
+<div id="modal" class="modal-bg" role="dialog" aria-modal="true"><div class="modal">
+  <h3 id="m-title"></h3><p id="m-body" class="muted"></p><input id="m-input" style="display:none">
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+    <button class="btn" id="m-cancel">Cancel</button><button class="btn primary" id="m-ok">OK</button></div></div></div>
+
+<script>
+"use strict";
+const S = { identities: [], id: null, meta: null, settings: null, findingsFilter: { status: "open", group: null }, poll: null };
+const SEV = ["critical", "high", "medium", "low", "info"];
+const VIEWS = [
+  ["dashboard", "Overview", "M3 12h4l3-8 4 16 3-8h4"],
+  ["findings", "Findings", "M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"],
+  ["scans", "Scans", "M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z"],
+  ["passwords", "Passwords", "M7 11V7a5 5 0 0110 0v4M5 11h14v10H5zM12 15v2"],
+  ["footprint", "Footprint", "M12 5a2 2 0 100-4 2 2 0 000 4zM5 21a2 2 0 100-4 2 2 0 000 4zM19 21a2 2 0 100-4 2 2 0 000 4zM12 5v7m0 0l-6 6m6-6l6 6"],
+  ["removals", "Removals", "M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"],
+  ["report", "Report", "M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"],
+  ["identities", "Identities", "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"],
+  ["settings", "Settings", "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003 15H3a2 2 0 110-4h.1a1.7 1.7 0 001.2-2.9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0010 4.1V4a2 2 0 114 0v.1a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"],
+];
+
+// ---------------------------------------------------------------- utils
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1).replace(/_/g, " ") : "";
+// Values from breach data and scanned sites are untrusted: jsArg() makes them safe inside an inline handler
+// (attribute-decoding then gives a valid JS string), safeUrl() keeps javascript:/data: links out of href.
+const jsArg = v => esc(JSON.stringify(v ?? null));
+const safeUrl = u => /^https?:\/\//i.test(String(u ?? "").trim()) ? String(u).trim() : null;
+const pill = sev => `<span class="pill sev-${esc(sev)}">${esc(cap(sev))}</span>`;
+const status = st => `<span class="status st-${esc(st)}">${esc(cap(st))}</span>`;
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch (_) {} throw new Error(m); }
+  return r.json();
+}
+// In-app replacement for confirm()/prompt(), which some browsers and embedded views silently block.
+function ask({ title, body = "", ok = "OK", danger = false, input = null }) {
+  return new Promise(resolve => {
+    const m = $("#modal"), inp = $("#m-input");
+    $("#m-title").textContent = title; $("#m-body").textContent = body;
+    $("#m-ok").textContent = ok; $("#m-ok").className = "btn " + (danger ? "danger" : "primary");
+    inp.style.display = input === null ? "none" : "block"; inp.value = input ?? "";
+    m.classList.add("show"); (input === null ? $("#m-ok") : inp).focus();
+    const done = v => { m.classList.remove("show"); $("#m-ok").onclick = $("#m-cancel").onclick = inp.onkeydown = null; resolve(v); };
+    $("#m-ok").onclick = () => done(input === null ? true : inp.value);
+    $("#m-cancel").onclick = () => done(input === null ? false : null);
+    inp.onkeydown = e => { if (e.key === "Enter") done(inp.value); if (e.key === "Escape") done(null); };
+  });
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 3200); }
+function ago(iso) {
+  if (!iso) return "never";
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "just now"; if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`; return `${Math.floor(s / 86400)}d ago`;
+}
+const fmtDate = iso => iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
+const svgIcon = d => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function valueCell(f, extraCls = "") {
+  if (!f.has_value) return `<span class="val dim">—</span>`;
+  const cls = `val ${extraCls} ${f.masked ? "reveal" : ""}`;
+  return `<span class="${cls}" ${f.masked ? `data-fid="${f.id}" data-masked="${esc(f.value)}" title="Click to reveal"` : f.revealable ? `title="${esc(f.value)}"` : ""}>${esc(f.value)}</span>`;
+}
+document.addEventListener("click", async e => {
+  const el = e.target.closest(".reveal[data-fid]");
+  if (!el) return;
+  if (el.dataset.full !== undefined) { el.textContent = el.textContent === el.dataset.full ? el.dataset.masked : el.dataset.full; return; }
+  try { const r = await api(`/api/findings/${S.id}/${el.dataset.fid}/reveal`); el.dataset.full = r.value ?? ""; el.textContent = r.value ?? "(not stored)"; }
+  catch (err) { toast(err.message); }
+});
+
+// ---------------------------------------------------------------- shell
+async function boot() {
+  [S.meta, S.settings] = await Promise.all([api("/api/groups"), api("/api/settings")]);
+  const pref = localStorage.getItem("ew.reveal");
+  S.reveal = pref === null ? !S.settings.mask_values : pref === "1";
+  await loadIdentities();
+  window.addEventListener("hashchange", route);
+  route();
+}
+async function loadIdentities() {
+  S.identities = await api("/api/identities");
+  const saved = +(localStorage.getItem("ew.id") || 0);
+  S.id = S.identities.find(i => i.id === saved)?.id ?? S.identities[0]?.id ?? null;
+  renderIdList();
+}
+function renderIdList() {
+  const col = s => s >= 85 ? "var(--green)" : s >= 60 ? "var(--amber)" : "var(--crit)";
+  $("#idlist").innerHTML = `<div class="lbl"><span>Identities</span><a href="#/identities?new=1">+ Add</a></div>` +
+    (S.identities.map(i => `<button class="id-item ${i.id === S.id ? "active" : ""}" onclick="switchIdentity(${i.id})" title="${esc(i.name)}">
+      <span class="n">${esc(i.name)}</span><span class="sc" style="color:${col(i.score)}">${i.score}</span>
+      <span class="e">${esc(i.emails[0] || i.usernames[0] || "no identifiers")}${i.emails.length + i.usernames.length > 1 ? ` +${i.emails.length + i.usernames.length - 1}` : ""}</span></button>`).join("")
+     || `<span class="muted" style="padding:0 8px;font-size:13px">None yet</span>`);
+}
+function currentView() { return (location.hash.replace("#/", "") || "dashboard").split("?")[0]; }
+function hashParams() { return new URLSearchParams(location.hash.split("?")[1] || ""); }
+function go(view, params = {}) {
+  const q = new URLSearchParams({ ...(S.id ? { id: S.id } : {}), ...params });
+  const h = `#/${view}?${q}`;
+  if (location.hash === h) route(); else location.hash = h;
+}
+function setIdentity(id) {
+  if (id === S.id) return false;
+  S.id = id; localStorage.setItem("ew.id", id);
+  S._findings = null; S.tlAll = false; S.findingsFilter = { status: "open", group: null }; S.fp = null;
+  renderIdList();
+  return true;
+}
+function switchIdentity(id) {
+  setIdentity(id);
+  const v = currentView();
+  go(v === "identities" || v === "settings" ? v : v);   // same page, new identity
+}
+function sharedWith(ident) {
+  const mine = new Set([...ident.emails, ...ident.usernames].map(x => x.toLowerCase()));
+  return S.identities.filter(o => o.id !== ident.id).map(o => ({ o, shared: [...o.emails, ...o.usernames].filter(x => mine.has(x.toLowerCase())) }))
+    .filter(x => x.shared.length);
+}
+function navRender(view) {
+  const ident = S.identities.find(i => i.id === S.id);
+  $("#nav").innerHTML = VIEWS.map(([id, label, icon]) =>
+    `<a href="#/${id}${S.id ? `?id=${S.id}` : ""}" class="${id === view ? "active" : ""}">${svgIcon(icon)}${label}${id === "findings" && ident?.open_findings ? `<span class="count">${ident.open_findings}</span>` : ""}</a>`).join("");
+  $("#sidefoot").innerHTML = S.settings.auth ? "Signed in · basic auth" : "Localhost only (no APP_PASSWORD)";
+}
+async function route() {
+  const view = currentView();
+  const want = +(hashParams().get("id") || 0);
+  if (want && S.identities.some(i => i.id === want)) setIdentity(want);
+  navRender(view);
+  if (!S.id && !["identities", "settings"].includes(view)) { go("identities"); return; }
+  const fn = { dashboard, findings, scans, passwords, footprint, removals, report, identities, settings }[view] || dashboard;
+  $("#main").innerHTML = `<div class="empty">Loading…</div>`;
+  try { await fn(); } catch (e) { $("#main").innerHTML = `<div class="card">Couldn't load this view: ${esc(e.message)}</div>`; }
+}
+function header(title, sub, actions = "") {
+  const ident = S.identities.find(i => i.id === S.id);
+  const view = currentView();
+  const whose = ident && !["settings"].includes(view) && title !== ident.name
+    ? `<div class="whose">${esc(ident.name)}${ident.emails[0] || ident.usernames[0] ? " · " + esc(ident.emails[0] || ident.usernames[0]) : ""}</div>` : "";
+  const shared = ident ? sharedWith(ident) : [];
+  const dupWarn = shared.length ? `<div class="banner" style="background:#3a2320;border-color:#5a2a22">
+    <span style="flex:1">This identity shares ${shared.map(x => `<b>${x.shared.map(esc).join(", ")}</b> with “${esc(x.o.name)}”`).join("; ")} — their scans hit the same data, so their results will look the same.
+    Delete the duplicate or remove the shared identifier on one of them.</span><button class="btn small" onclick="go('identities')">Fix</button></div>` : "";
+  return `<div class="top"><div>${whose}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="no-print" style="display:flex;gap:8px">${actions}</div></div>${dupWarn}${scanBanner()}`;
+}
+function scanBanner() {
+  const st = S.engine;
+  if (!st?.running) return "";
+  const who = S.identities.find(i => i.id === st.identity_id);
+  return `<div class="banner"><div class="spin"></div><span style="flex:1">Scanning${who && st.identity_id !== S.id ? ` ${esc(who.name)}` : ""}${st.check ? ` — ${esc(st.check.replace(/_/g, " "))}` : ""}… results appear as each check finishes.</span>
+    ${st.queued ? `<span class="muted">${st.queued} more queued</span>` : ""}<button class="btn small" onclick="stopScan()">Stop scan</button></div>`;
+}
+async function runScan(checks) {
+  try { const r = await api("/api/scan", { method: "POST", body: { identity_id: S.id, checks } }); toast(r.queued ? "Queued — starts when the current scan finishes" : "Scan started"); watchScan(); }
+  catch (e) {
+    if (/already running/i.test(e.message) && await ask({ title: "A scan is already running", body: "Stop it and start a new scan for this identity?", ok: "Stop and rescan" })) {
+      await api("/api/scan/stop", { method: "POST" }); return runScan(checks);
+    }
+    toast(e.message);
+  }
+}
+async function stopScan() {
+  const r = await api("/api/scan/stop", { method: "POST" });
+  toast(r.stopped ? "Scan stopped" : "Stopping… the current lookup will finish first");
+  S.engine = await api("/api/scan/state"); route();
+}
+function watchScan() {
+  clearInterval(S.poll);
+  const since = Date.now() - 5000, who = S.id;
+  S.poll = setInterval(async () => {
+    S.engine = await api("/api/scan/state");
+    if (!S.engine.running && !S.engine.queued) {
+      clearInterval(S.poll); S.poll = null;
+      await loadIdentities(); route();
+      reportRun(who, since);
+    }
+  }, 1500);
+  api("/api/scan/state").then(s => { S.engine = s; route(); });
+}
+
+function revealBtn() {
+  return `<button class="btn" onclick="toggleReveal()" title="Show or mask leaked passwords and other values">${S.reveal ? "Mask values" : "Show values"}</button>`;
+}
+function toggleReveal() { S.reveal = !S.reveal; localStorage.setItem("ew.reveal", S.reveal ? "1" : "0"); route(); }
+const rv = () => `&reveal=${S.reveal ? 1 : 0}`;
+
+// ---------------------------------------------------------------- dashboard
+async function dashboard() {
+  const [ov, fs, sugg] = await Promise.all([api(`/api/overview/${S.id}`), api(`/api/findings/${S.id}?status=open${rv()}`),
+    api(`/api/suggestions/${S.id}`)]);
+  S.engine = ov.engine;
+  if (ov.engine.running) watchScanQuiet();
+  const ident = ov.identity;
+  const exposed = fs.filter(f => ["password", "dob", "username", "ip", "address", "phone"].includes(f.kind));
+  const kvOrder = ["password", "address", "dob", "phone", "username", "ip"];
+  exposed.sort((a, b) => kvOrder.indexOf(a.kind) - kvOrder.indexOf(b.kind) || (b.in_circulation - a.in_circulation));
+  const seeRows = exposed.slice(0, 7).map(f => `
+    <div class="row"><span>${esc(f.title)}</span>${valueCell(f, f.kind === "password" ? "hot" : "")}
+      <span class="src ${f.in_circulation ? "live" : ""}">${f.in_circulation ? "in circulation" : esc(f.source || "breach data")}</span></div>`);
+  if (ident.location && ov.groups.some(g => g.key === "broker"))
+    seeRows.splice(Math.min(3, seeRows.length), 0, `<div class="row"><span>Location</span><span class="val">${esc(ident.location)}</span><span class="src">people-search sites</span></div>`);
+  const homePorts = fs.filter(f => f.kind === "open_port" && f.details?.scope === "home");
+  if (homePorts.length) {
+    const ports = [...new Set(homePorts.map(f => f.details.port))].sort((a, b) => a - b);
+    const risky = homePorts.some(f => ["critical", "high"].includes(f.severity));
+    seeRows.push(`<div class="row"><span>Open ports</span><span class="val ${risky ? "hot" : ""}">${esc(ports.join(", "))}</span><span class="src">your home IP · Shodan</span></div>`);
+    exposed.push(...homePorts);
+  }
+  const wifi = fs.filter(f => f.kind === "wifi_location");
+  if (wifi.length) {
+    const w = wifi.find(f => f.details?.router_match) || wifi[0];
+    seeRows.splice(Math.min(2, seeRows.length), 0, `<div class="row"><span>Home Wi-Fi</span>${valueCell(w, ["critical", "high"].includes(w.severity) ? "hot" : "")}<span class="src">${esc(w.details?.ssid || "")} · WiGLE</span></div>`);
+    exposed.push(...wifi);
+  }
+  const highest = exposed.length ? SEV[Math.min(...exposed.map(f => SEV.indexOf(f.severity)))] : null;
+
+  // Record list: every leaked value with its source; breaches only appear on their own
+  // when nothing more specific came out of them.
+  const VALUE_KINDS = ["password", "password_hash", "username", "ip", "dob", "address", "phone", "stealer", "leak_file"];
+  const valueSources = new Set(fs.filter(f => VALUE_KINDS.includes(f.kind)).map(f => (f.source || "").toLowerCase()));
+  const tlItems = fs.filter(f => VALUE_KINDS.includes(f.kind) ||
+      (["breach", "paste"].includes(f.kind) && !valueSources.has((f.source || "").toLowerCase())))
+    .sort((a, b) => (b.source_year || 0) - (a.source_year || 0) || SEV.indexOf(a.severity) - SEV.indexOf(b.severity));
+  const years = tlItems.map(f => f.source_year).filter(Boolean);
+  const tlSev = tlItems.length ? SEV[Math.min(...tlItems.map(f => SEV.indexOf(f.severity)))] : null;
+  const TL_LIMIT = 12, tlShown = S.tlAll ? tlItems : tlItems.slice(0, TL_LIMIT);
+  const tlRows = tlShown.map(f => `
+    <div class="row"><span class="year">${f.source_year ?? "—"}</span><span>${esc(f.source || "Unknown")}</span>${valueCell(f, "hot")}</div>`).join("");
+
+  const rem = ov.removals; const remTotal = Object.values(rem).reduce((a, b) => a + b, 0);
+  $("#main").innerHTML = header(`${ident.name}`, `${ident.location ? esc(ident.location) + " · " : ""}${ident.emails.length} email${ident.emails.length === 1 ? "" : "s"} · ${ident.usernames.length} username${ident.usernames.length === 1 ? "" : "s"}${(ident.phones || []).length ? ` · ${ident.phones.length} phone${ident.phones.length === 1 ? "" : "s"}` : ""}${(ident.domains || []).length ? ` · ${ident.domains.length} domain${ident.domains.length === 1 ? "" : "s"}` : ""} monitored`,
+    `${revealBtn()}<button class="btn" onclick="clearResults(null, 0, true)">Clear and start fresh</button><button class="btn primary" onclick="runScan()">Run scan now</button>`) + `
+  <div class="grid g4" style="margin-bottom:20px">
+    <div class="card kpi"><div class="score-ring">${ring(ov.score)}<div><div class="label">Protection score</div><div class="sub">${scoreNote(ov.score)}</div></div></div></div>
+    <div class="card kpi"><div class="label">Open issues</div><div class="num">${ov.open}</div><div class="sub">${ov.by_severity.critical} critical · ${ov.by_severity.high} high</div></div>
+    <div class="card kpi"><div class="label">Fixed · 30 days</div><div class="num" style="color:var(--green)">${ov.fixed_in_period}</div><div class="sub">${ov.new_in_period} new in the same period</div></div>
+    <div class="card kpi"><div class="label">Broker removals</div><div class="num">${rem.removed || 0}<span class="muted" style="font-size:18px"> / ${remTotal}</span></div><div class="sub">${(rem.sent || 0) + (rem.in_review || 0)} in progress · ${(rem.found || 0) + (rem.relisted || 0)} to send</div></div>
+  </div>
+  ${sugg.length ? suggestionsCard(sugg) : ""}
+  <div class="grid g2" style="margin-bottom:20px">
+    <section class="card kv"><div class="card-head"><div><h2>What criminals can already see</h2><p>Recovered from breach data that's still circulating</p></div>${highest ? pill(highest) : ""}</div>
+      <div class="rows">${seeRows.join("") || `<div class="empty">Nothing exposed. Keep the scans running.</div>`}</div></section>
+    <section class="card tl"><div class="card-head"><div><h2>${tlItems.length} exposure record${tlItems.length === 1 ? "" : "s"}${years.length ? ` since ${Math.min(...years)}` : ""}</h2><p>Breaches and the year they happened</p></div>${tlSev ? pill(tlSev) : ""}</div>
+      <div class="rows">${tlRows || `<div class="empty">No breach records.</div>`}</div>
+      ${tlItems.length > TL_LIMIT ? `<div class="foot-row"><span class="muted">${S.tlAll ? "" : "Also in your report"}</span>
+        <button class="btn small" onclick="S.tlAll=!S.tlAll;dashboard()">${S.tlAll ? "Show fewer" : `${tlItems.length - TL_LIMIT} more records`}</button></div>` : ""}</section>
+  </div>
+  <div class="grid g32">
+    <section class="card"><div class="card-head"><div><h2>Priority actions</h2><p>Finding groups, worst first</p></div></div>
+      <table><tr><th>Group</th><th>Findings</th><th>Highest</th><th>Fix within</th><th></th></tr>
+      ${ov.groups.map(g => `<tr><td>${esc(g.title)}</td><td>${g.count}</td><td>${pill(g.highest)}</td><td class="muted">${esc(g.fix_within)}</td>
+        <td style="text-align:right"><button class="btn small" onclick="openGroup(${jsArg(g.key)})">Fix</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">Nothing is open. Keep the scans running and this stays clean.</td></tr>`}</table>
+      <div class="card-head" style="margin-top:22px"><div><h2>Protection over time</h2><p>Daily score, last 30 days</p></div></div>${lineChart(ov.history)}
+    </section>
+    <section class="card"><div class="card-head"><div><h2>Scans</h2><p>${esc(ov.scans[0]?.mode || "")}</p></div><a href="#/scans" class="btn small">Details</a></div>
+      <div class="rows">${ov.scans.map(s => `<div class="row" style="grid-template-columns:1fr auto"><div><div>${esc(s.name)}</div>
+        <div class="muted" style="font-size:12.5px">${s.last ? `${esc(cap(s.last.status))} · last run ${ago(s.last.finished_at || s.last.started_at)}` : "Not run yet"}</div></div>
+        <span class="muted">${s.open_findings} open</span></div>`).join("")}</div>
+      <div class="card-head" style="margin-top:20px"><div><h2>Activity</h2></div></div>
+      <div class="feed">${ov.events.map(e => `<div><span class="dim">${ago(e.at)}</span><span>${esc(e.message)}</span></div>`).join("") || `<span class="muted">No activity yet.</span>`}</div>
+    </section>
+  </div>`;
+}
+function suggestionsCard(list) {
+  return `<section class="card" style="margin-bottom:20px"><div class="card-head"><div><h2>Other accounts that look like yours</h2>
+    <p>Found in the same breach records as your identifiers. Add the ones that are yours and they'll be searched too (1 DeHashed credit each).</p></div>
+    <span class="pill sev-info">${list.length} to review</span></div>
+    <table><tr><th>Identifier</th><th>Type</th><th>Found with</th><th>Breaches</th><th></th></tr>
+    ${list.map(s => `<tr><td class="val">${esc(s.value)}</td><td class="muted">${cap(s.kind)}</td><td class="muted val">${esc(s.seen_with || "")}</td>
+      <td class="muted" style="max-width:260px">${esc(s.sources.slice(0, 4).join(", "))}${s.sources.length > 4 ? ` +${s.sources.length - 4}` : ""}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn small primary" onclick="actSuggestion(${s.id},'accept')">Mine, search it</button>
+      <button class="btn small" onclick="actSuggestion(${s.id},'dismiss')">Not mine</button></td></tr>`).join("")}</table></section>`;
+}
+async function actSuggestion(id, action) {
+  try {
+    const r = await api(`/api/suggestions/${S.id}/${id}`, { method: "POST", body: { action } });
+    if (action === "accept") { toast(r.scan_started ? "Added — searching it now" : "Added — a scan is already running; it'll be included next time"); await loadIdentities(); if (r.scan_started) return watchScan(); }
+    dashboard();
+  } catch (e) { toast(e.message); }
+}
+// After a run, say plainly what each check did — a skipped check must never look like "nothing happened".
+async function reportRun(identityId, since) {
+  const [hist, ov] = await Promise.all([api(`/api/scans/${identityId}/history?limit=40`), api(`/api/overview/${identityId}`)]);
+  const names = Object.fromEntries(ov.scans.map(s => [s.id, s.name]));
+  const runs = hist.filter(h => new Date(h.started_at).getTime() >= since);
+  if (!runs.length) return toast("Nothing ran — every selected check is on its weekly schedule. Use Run on the Scans page to force one.");
+  const notes = runs.filter(h => h.status !== "ok");
+  const found = runs.reduce((n, h) => n + (h.new_findings || 0), 0);
+  if (!notes.length) return toast(`Scan finished — ${found} new finding${found === 1 ? "" : "s"}`);
+  await ask({ title: `Scan finished — ${found} new finding${found === 1 ? "" : "s"}`, ok: "OK",
+    body: notes.map(h => `${names[h.check_id] || h.check_id}: ${cap(h.status)}${h.message ? " — " + h.message : ""}`).join("\n\n") });
+}
+function watchScanQuiet() { if (!S.poll) watchScan(); }
+function scoreNote(s) { return s >= 85 ? "Healthy — keep monitoring" : s >= 60 ? "Regular fixes required" : s >= 35 ? "Exposed — work the priority list" : "Critical exposure — act today"; }
+function ring(score) {
+  const r = 30, c = 2 * Math.PI * r, col = score >= 85 ? "var(--green)" : score >= 60 ? "var(--amber)" : "var(--crit)";
+  return `<svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="${r}" stroke="var(--row)" stroke-width="7" fill="none"/>
+    <circle cx="38" cy="38" r="${r}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c * score / 100} ${c}" transform="rotate(-90 38 38)"/>
+    <text x="38" y="44" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="700" font-family="var(--sans)">${score}</text></svg>`;
+}
+function lineChart(hist, light = false) {
+  if (!hist.length) return `<div class="empty">Score history appears after the first scan.</div>`;
+  const W = 640, H = 170, P = 30;
+  const xs = i => P + (W - P * 2) * (hist.length === 1 ? 0.5 : i / (hist.length - 1));
+  const ys = v => H - P - (H - P * 2) * v / 100;
+  const pts = hist.map((h, i) => `${xs(i).toFixed(1)},${ys(h.score).toFixed(1)}`).join(" ");
+  const grid = light ? "#e6e8ee" : "var(--row)", lab = light ? "#6b7385" : "var(--dim)", line = light ? "#1d7fb3" : "var(--cyan)";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Protection score over time">
+    ${[0, 50, 100].map(v => `<line x1="${P}" x2="${W - P}" y1="${ys(v)}" y2="${ys(v)}" stroke="${grid}"/><text x="${P - 6}" y="${ys(v) + 4}" text-anchor="end" font-size="11" fill="${lab}">${v}</text>`).join("")}
+    <polygon points="${xs(0)},${ys(0)} ${pts} ${xs(hist.length - 1)},${ys(0)}" fill="${line}" opacity=".10"/>
+    <polyline points="${pts}" fill="none" stroke="${line}" stroke-width="2.2" stroke-linejoin="round"/>
+    ${hist.map((h, i) => `<circle cx="${xs(i)}" cy="${ys(h.score)}" r="3" fill="${line}"><title>${h.day}: ${h.score} (${h.open_findings} open)</title></circle>`).join("")}
+    <text x="${P}" y="${H - 8}" font-size="11" fill="${lab}">${esc(hist[0].day)}</text><text x="${W - P}" y="${H - 8}" font-size="11" fill="${lab}" text-anchor="end">${esc(hist[hist.length - 1].day)}</text></svg>`;
+}
+
+// ---------------------------------------------------------------- findings
+async function findings() {
+  const ff = S.findingsFilter;
+  const all = await api(`/api/findings/${S.id}?status=${ff.status}${rv()}`);
+  const groups = [...new Set(all.map(f => f.group_key))];
+  const list = ff.group ? all.filter(f => f.group_key === ff.group) : all;
+  const G = S.meta.groups;
+  $("#main").innerHTML = header("Findings", "Every exposure, ordered by severity. Click a masked value to reveal it; open a finding for fix steps.", revealBtn()) + `
+  <div class="chips">${["open", "fixed", "accepted", "all"].map(s => `<button class="chip ${ff.status === s ? "on" : ""}" onclick="S.findingsFilter.status='${s}';findings()">${cap(s)}</button>`).join("")}
+    <span style="width:14px"></span>
+    <button class="chip ${!ff.group ? "on" : ""}" onclick="S.findingsFilter.group=null;findings()">All groups</button>
+    ${groups.map(g => `<button class="chip ${ff.group === g ? "on" : ""}" onclick="S.findingsFilter.group=${jsArg(g)};findings()">${esc(G[g]?.title || g)} (${all.filter(f => f.group_key === g).length})</button>`).join("")}</div>
+  <div class="card"><table class="ftable">
+    <colgroup><col style="width:104px"><col><col style="width:19%"><col style="width:15%"><col class="c-seen" style="width:112px"><col class="c-status" style="width:96px"><col style="width:76px"></colgroup>
+    <tr><th>Severity</th><th>Finding</th><th>Value</th><th>Source</th><th class="c-seen">First seen</th><th class="c-status">Status</th><th></th></tr>
+    ${list.map(f => `<tr>
+      <td>${pill(f.severity)}</td>
+      <td><div class="clamp2" title="${esc(f.title)}">${esc(f.title)}</div><div class="muted" style="font-size:12.5px">${esc(G[f.group_key]?.title || f.group_key)}${f.in_circulation ? ` · <span class="live">in circulation</span>` : ""}</div></td>
+      <td>${valueCell(f, ["password", "stealer"].includes(f.kind) ? "hot" : "")}</td>
+      <td><div class="clamp2" title="${esc(f.source || "")}">${safeUrl(f.url) ? `<a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener noreferrer">${esc(f.source || "link")}</a>` : esc(f.source || "—")}</div><div class="dim" style="font-size:12.5px">${f.source_year || ""}</div></td>
+      <td class="muted nowrap c-seen">${fmtDate(f.first_seen)}</td>
+      <td class="c-status">${status(f.status)}</td>
+      <td style="text-align:right"><button class="btn small" onclick='openFinding(${f.id})'>Open</button></td></tr>`).join("") || `<tr><td colspan="7" class="empty">No ${ff.status === "all" ? "" : ff.status} findings${ff.group ? " in this group" : ""}.</td></tr>`}
+  </table></div>`;
+  S._findings = all;
+}
+function openDrawer(html) { $("#drawer").innerHTML = html; $("#drawer-wrap").classList.add("open"); }
+function closeDrawer() { $("#drawer-wrap").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+async function openFinding(id) {
+  if (!S._findings?.some(f => f.id === id)) S._findings = await api(`/api/findings/${S.id}?status=all${rv()}`);
+  const f = S._findings.find(x => x.id === id), g = S.meta.groups[f.group_key] || {};
+  openDrawer(`<div class="card-head"><div><div class="muted">${esc(g.title || f.group_key)}</div><h3>${esc(f.title)}</h3></div>${pill(f.severity)}</div>
+    <div class="rows kv" style="margin:10px 0 18px">
+      <div class="row"><span class="muted">Value</span>${valueCell(f, "hot")}<span></span></div>
+      <div class="row"><span class="muted">Source</span><span>${esc(f.source || "—")}${f.source_year ? ` (${f.source_year})` : ""}</span><span></span></div>
+      <div class="row"><span class="muted">Fix within</span><span>${esc(S.meta.fix_within[f.severity])}</span><span></span></div>
+      <div class="row"><span class="muted">Seen</span><span>${fmtDate(f.first_seen)} → ${fmtDate(f.last_seen)}</span><span></span></div>
+      <div class="row"><span class="muted">Status</span><span>${status(f.status)}${f.resolved_by ? ` <span class="dim">by ${esc(f.resolved_by)}</span>` : ""}</span><span></span></div></div>
+    ${g.what ? `<p><b>What it is.</b> ${esc(g.what)}</p><p><b>Why it matters.</b> ${esc(g.why)}</p>` : ""}
+    <h4>How to fix it</h4><ol class="steps">${(g.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol>
+    <div style="display:flex;gap:8px;margin:20px 0;flex-wrap:wrap">
+      ${f.status !== "fixed" ? `<button class="btn primary" onclick="setStatus(${f.id},'fixed')">Mark fixed</button>` : ""}
+      ${f.status !== "accepted" ? `<button class="btn" onclick="setStatus(${f.id},'accepted')">Accept risk</button>` : ""}
+      ${f.status !== "open" ? `<button class="btn" onclick="setStatus(${f.id},'open')">Reopen</button>` : ""}
+      ${safeUrl(f.url) ? `<a class="btn" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener noreferrer">Open source ↗</a>` : ""}</div>
+    <h4>Details</h4><pre class="details">${esc(JSON.stringify(f.details, null, 2))}</pre>`);
+}
+async function openGroup(key) {
+  const g = S.meta.groups[key] || {};
+  const fs = (await api(`/api/findings/${S.id}?status=open&group=${encodeURIComponent(key)}${rv()}`));
+  S._findings = fs;
+  openDrawer(`<div class="muted">Finding group</div><h3>${esc(g.title)}</h3><p>${esc(g.what)}</p><p class="muted">${esc(g.why)}</p>
+    <h4>Steps</h4><ol class="steps">${(g.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol>
+    <h4>${fs.length} open in this group</h4><div class="rows">${fs.map(f => `<div class="row" style="grid-template-columns:auto 1fr auto">${pill(f.severity)}
+      <span>${esc(f.title)} <span class="dim">· ${esc(f.source || "")}</span></span><button class="btn small" onclick="openFinding(${f.id})">Open</button></div>`).join("")}</div>`);
+}
+async function setStatus(id, st) {
+  await api(`/api/findings/${S.id}/${id}/status`, { method: "POST", body: { status: st } });
+  closeDrawer(); toast(`Marked ${st}`); await loadIdentities(); route();
+}
+
+// ---------------------------------------------------------------- scans
+async function scans() {
+  const [ov, hist] = await Promise.all([api(`/api/overview/${S.id}`), api(`/api/scans/${S.id}/history?limit=60`)]);
+  S.engine = ov.engine;
+  const names = Object.fromEntries(ov.scans.map(s => [s.id, s.name]));
+  $("#main").innerHTML = header("Scans", `Every check runs automatically ${esc(ov.scans[0]?.mode.toLowerCase())}. Run one on demand any time.`,
+    `<button class="btn primary" onclick="runScan()" ${ov.engine.running ? "disabled" : ""}>Run all checks</button>`) + `
+  <div class="card" style="margin-bottom:20px"><table>
+    <tr><th>Scan</th><th>Checks</th><th>Mode</th><th>Last run</th><th>Runs</th><th>Open</th><th>Status</th><th></th></tr>
+    ${ov.scans.map(s => `<tr><td><b>${esc(s.name)}</b></td><td class="muted" style="max-width:320px">${esc(s.description)}${s.last?.message ? `<div class="dim" style="font-size:12.5px;margin-top:3px">${esc(s.last.message)}</div>` : ""}</td>
+      <td class="muted">${esc(s.mode)}</td><td class="muted">${s.last ? ago(s.last.finished_at || s.last.started_at) : "never"}</td>
+      <td>${s.runs}</td><td>${s.open_findings}</td><td>${s.last ? status(s.last.status) : status("skipped")}</td>
+      <td style="text-align:right;white-space:nowrap">${s.id === "internet_exposure" && S.settings.sources.shodan ? `<button class="btn small" onclick="shodanRescan()" title="Ask Shodan to re-scan your home IP now (1 scan credit)">Rescan via Shodan</button> ` : ""}<button class="btn small" onclick="runScan(['${s.id}'])" ${ov.engine.running ? "disabled" : ""}>Run</button></td></tr>`).join("")}
+  </table></div>
+  <div class="card"><div class="card-head"><div><h2>Run history</h2></div></div><table>
+    <tr><th>When</th><th>Scan</th><th>Status</th><th>Findings</th><th>New</th><th>Notes</th></tr>
+    ${hist.map(h => `<tr><td class="muted">${new Date(h.started_at).toLocaleString()}</td><td>${esc(names[h.check_id] || h.check_id)}</td><td>${status(h.status)}</td>
+      <td>${h.findings}</td><td>${h.new_findings ? `<span class="hot">+${h.new_findings}</span>` : "0"}</td><td class="dim" style="font-size:12.5px">${esc(h.message || "")}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No runs yet.</td></tr>`}
+  </table></div>`;
+}
+
+async function shodanRescan() {
+  if (!await ask({ title: "Ask Shodan to re-scan your home IP?", body: "Uses 1 scan credit per IP. Shodan usually finishes within a few minutes to an hour; click Run on Internet Exposure afterwards to pull the fresh results.", ok: "Request rescan" })) return;
+  try { const r = await api(`/api/exposure/${S.id}/rescan`, { method: "POST" }); toast(`Rescan requested for ${r.ips.join(", ")} — ${r.credits_left ?? "?"} scan credits left`); }
+  catch (e) { toast(e.message); }
+}
+
+// ---------------------------------------------------------------- footprint
+const NODE_COLORS = { identity: "#3bb6e6", email: "#9fb4d6", username: "#9fb4d6", breach: "#f0654c", stealer: "#ff3d6e", account: "#6aaeff",
+  broker: "#f2b24c", web: "#8b94a7", network: "#3bb6e6", host: "#7fd1c7", domain: "#7fd1c7", service: "#6aaeff", vuln: "#ff3d6e",
+  password: "#ff5d4a", password_hash: "#ff8a4c", dob: "#f2b24c", ip: "#b48cff", address: "#f2b24c", phone: "#f2b24c", email_config: "#8b94a7",
+  phone_id: "#9fb4d6", wifi_location: "#ff8a4c" };
+const TYPE_LABEL = { breach: "Breaches", account: "Accounts", password: "Passwords", password_hash: "Password hashes", ip: "IP addresses",
+  username: "Usernames", broker: "Data brokers", web: "Web mentions", service: "Open ports", vuln: "CVEs", host: "Hosts", stealer: "Stealer logs",
+  dob: "Dates of birth", address: "Addresses", phone: "Phone numbers", email_config: "Email config", domain: "Domains", email: "Emails",
+  network: "Network", identity: "You", phone_id: "Your phone numbers", wifi_location: "Wi-Fi locations" };
+const STRUCTURAL = new Set(["identity", "email", "username", "phone_id", "network", "domain"]);
+const CLUSTER_MIN = 4, SPLIT_OVER = 20;
+const SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+
+async function passwords() {
+  const d = await api(`/api/identities/${S.id}/password-patterns?reveal=${S.reveal ? 1 : 0}`);
+  const st = d.stats;
+  const head = header("Password patterns", "Your leaked passwords grouped by the base they're built on. Cracking tools try variations of old passwords, so retire the whole pattern, not just the exact string. Computed locally.", revealBtn());
+  if (!st.records && !st.partial_records) {
+    $("#main").innerHTML = head + `<div class="card"><div class="empty">No leaked passwords for this identity yet. They come from Email Address Check (DeHashed, LeakCheck Pro or BreachDirectory).</div></div>`;
+    return;
+  }
+  if (!d.stored) {
+    $("#main").innerHTML = head + `<div class="card"><div class="empty">Leaked passwords aren't stored (store_secrets is off), so patterns can't be analysed. ${st.partial_records} partial password${st.partial_records === 1 ? "" : "s"} found.</div></div>`;
+    return;
+  }
+  const kpi = (label, num, sub, hot) => `<div class="card kpi"><div class="label">${label}</div><div class="num" ${hot ? 'style="color:var(--crit)"' : ""}>${num}</div><div class="sub">${sub}</div></div>`;
+  const trait = (label, pct) => `<div class="trait"><span>${label}</span><span class="bar"><i style="width:${pct}%"></i></span><span class="muted">${pct}%</span></div>`;
+  const years = p => p.first_year ? (p.first_year === p.last_year ? p.first_year : `${p.first_year}–${p.last_year}`) : "—";
+  const pats = d.patterns.map(p => `<details class="pat"><summary>
+      <span>${pill(p.risk)}</span>
+      <span class="base">${esc(p.base)}${p.numeric ? ' <span class="tag">numeric</span>' : ""}${p.generated ? ' <span class="tag">looks generated</span>' : ""}</span>
+      <span>${p.variants.length} variant${p.variants.length === 1 ? "" : "s"}</span>
+      <span>${p.sources.length} breach${p.sources.length === 1 ? "" : "es"}</span>
+      <span class="muted">${years(p)}</span>
+      <span class="tags">${p.in_circulation ? '<span class="tag warn">in circulation</span>' : ""}${p.personal ? '<span class="tag warn">contains your name/username</span>' : ""}${p.traits.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</span>
+    </summary><div class="vars">${p.variants.map(v => `<div><span class="val hot">${esc(v.value)}</span>
+      <span class="muted">${esc(v.sources.join(", "))}${v.years.length ? ` · ${v.years.join(", ")}` : ""}</span>
+      <span>${v.in_circulation ? '<span class="tag warn">circulating</span>' : ""}${v.open ? "" : '<span class="tag">resolved</span>'}</span></div>`).join("")}</div></details>`).join("");
+  const worst = d.patterns.filter(p => p.risk === "critical").length;
+  $("#main").innerHTML = head + `
+  <div class="grid g4" style="margin-bottom:20px">
+    ${kpi("Patterns", st.patterns, `from ${st.unique} unique passwords`)}
+    ${kpi("Critical patterns", worst, "in 3+ breaches, or reused and circulating", worst > 0)}
+    ${kpi("Reused passwords", st.reused, "same password in 2+ breaches", st.reused > 0)}
+    ${kpi("Average length", st.avg_length, `${st.short}% under 10 characters`)}
+  </div>
+  <div class="grid g32">
+    <div class="card"><div class="card-head"><div><h2>Patterns</h2><p>Most dangerous first. Click a pattern to see its variants and where each leaked.</p></div></div>
+      ${pats}</div>
+    <div class="card"><div class="card-head"><div><h2>Your habits</h2><p>What a cracking rule set would learn from these leaks.</p></div></div>
+      ${trait("Ends in digits", st.ends_digits)}${trait("Ends in a year", st.ends_year)}${trait("Starts with a capital", st.capitalised)}
+      ${trait("Contains a symbol", st.has_symbol)}${trait("Under 10 characters", st.short)}
+      <div class="muted" style="font-size:13px;margin-top:14px">${st.personal_patterns ? `<b style="color:var(--amber)">${st.personal_patterns} pattern${st.personal_patterns === 1 ? "" : "s"} contain your name or a username.</b> ` : ""}${st.multi_variant_patterns} pattern${st.multi_variant_patterns === 1 ? " has" : "s have"} more than one variant, which shows the base is being reused with small changes.${st.partial_records ? ` ${st.partial_records} partial password${st.partial_records === 1 ? "" : "s"} (first characters only) aren't included.` : ""}</div>
+      <h3 style="margin:20px 0 6px;font-size:15px">What to do</h3>
+      <ol class="muted" style="font-size:13.5px;padding-left:18px;margin:0">
+        <li>Search your password manager for each base pattern and change every account still using any variant.</li>
+        <li>Use generated passwords from now on; never a word plus digits or a year.</li>
+        <li>Turn on passkeys or app-based MFA on email first, so a guessed variant isn't enough.</li></ol></div>
+  </div>`;
+}
+async function footprint() {
+  if (!S.fp || S.fp.identity !== S.id) {
+    S.fp = { identity: S.id, expanded: null, hidden: new Set(), minSev: "info", includeFixed: false, focus: null, q: "", view: null };
+  }
+  const fp = S.fp;
+  const [g, fs] = await Promise.all([api(`/api/footprint/${S.id}?include_fixed=${fp.includeFixed}`),
+                                      api(`/api/findings/${S.id}?status=all${rv()}`)]);
+  fp.graph = g; fp.findings = Object.fromEntries(fs.map(f => [f.id, f])); S._findings = fs;
+  $("#main").innerHTML = header("Footprint overview", "Everything connected to you. Click a group to open it, click anything to see what's behind it. Scroll to zoom, drag to pan.") + `
+  <div class="fp-bar card">
+    <input id="fp-q" type="search" placeholder="Search nodes — e.g. ShopSite, 3389, a username" value="${esc(fp.q)}" autocomplete="off">
+    <span id="fp-qinfo" class="muted" style="font-size:12.5px;min-width:80px"></span>
+    <select id="fp-sev" title="Minimum severity">
+      ${[["info", "All severities"], ["low", "Low and above"], ["medium", "Medium and above"], ["high", "High and above"], ["critical", "Critical only"]]
+        .map(([v, l]) => `<option value="${v}" ${fp.minSev === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <label class="fp-check"><input type="checkbox" id="fp-fixed" ${fp.includeFixed ? "checked" : ""}> Include fixed</label>
+    <span style="flex:1"></span>
+    <button class="btn small" onclick="fpExpandAll(true)">Expand all</button><button class="btn small" onclick="fpExpandAll(false)">Collapse all</button>
+  </div>
+  <div class="fp-legend" id="fp-legend"></div>
+  <div class="fp-wrap">
+    <div class="card fp-stage"><div class="fp-zoom no-print"><button class="btn small" onclick="fpZoom(1.25)">+</button><button class="btn small" onclick="fpZoom(0.8)">−</button><button class="btn small" onclick="fpFit()">Fit</button></div>
+      <svg id="fp-svg" width="100%" height="100%"><g id="fp-g"></g></svg></div>
+    <aside class="card fp-panel" id="fp-panel"></aside>
+  </div>`;
+  $("#fp-q").oninput = e => { fp.q = e.target.value; fpRender(); };
+  $("#fp-q").onkeydown = e => { if (e.key === "Enter" && fp.matches?.length) { fp.matchIdx = ((fp.matchIdx ?? -1) + 1) % fp.matches.length; fpFocus(fp.matches[fp.matchIdx], true); } };
+  $("#fp-sev").onchange = e => { fp.minSev = e.target.value; fpRender(); };
+  $("#fp-fixed").onchange = e => { fp.includeFixed = e.target.checked; footprint(); };
+  fpBindPanZoom();
+  fpRender(true);
+}
+
+// Build the filtered, clustered tree from the raw graph.
+function fpTree() {
+  const fp = S.fp, g = fp.graph;
+  const byId = Object.fromEntries(g.nodes.map(n => [n.id, n]));
+  const kids = {}, parent = { me: null }, order = ["me"], seen = new Set(["me"]);
+  const adj = {}; g.edges.forEach(e => (adj[e.from] ||= []).push(e.to));
+  for (let i = 0; i < order.length; i++) for (const m of adj[order[i]] || []) if (!seen.has(m) && byId[m]) { seen.add(m); parent[m] = order[i]; (kids[order[i]] ||= []).push(m); order.push(m); }
+  const sevOk = s => s == null || SEV_RANK[s] <= SEV_RANK[fp.minSev];
+  const keep = {};
+  for (const id of [...order].reverse()) {                     // children before parents
+    const n = byId[id], anyChild = (kids[id] || []).some(k => keep[k]);
+    const selfOk = n.fids.length > 0 && !fp.hidden.has(n.type) && sevOk(n.severity);
+    keep[id] = id === "me" || ["email", "username"].includes(n.type) || anyChild || (selfOk && !STRUCTURAL.has(n.type));
+  }
+  // worst severity in each kept subtree
+  const worst = {};
+  for (const id of [...order].reverse()) {
+    if (!keep[id]) continue;
+    let w = byId[id].fids.length ? byId[id].severity : null;
+    for (const k of kids[id] || []) if (keep[k] && worst[k] != null && (w == null || SEV_RANK[worst[k]] < SEV_RANK[w])) w = worst[k];
+    worst[id] = w;
+  }
+  // tree with synthetic cluster nodes: many children of one type under one parent become "Type (n)"
+  const T = { nodes: {}, kids: {}, parent: {} };
+  const add = (n, p) => { T.nodes[n.id] = n; T.parent[n.id] = p; if (p) (T.kids[p] ||= []).push(n.id); };
+  const walk = (id, p) => {
+    const n = byId[id];
+    add({ ...n, worst: worst[id] }, p);
+    const ks = (kids[id] || []).filter(k => keep[k]);
+    const groups = {};
+    ks.forEach(k => (groups[byId[k].type] ||= []).push(k));
+    for (const [type, members] of Object.entries(groups)) {
+      if (members.length >= CLUSTER_MIN && ks.length > CLUSTER_MIN) {
+        const cid = `cl:${id}:${type}`, tl = TYPE_LABEL[type] || cap(type);
+        const w = members.map(m => worst[m]).filter(x => x != null).sort((a, b) => SEV_RANK[a] - SEV_RANK[b])[0] ?? null;
+        add({ id: cid, label: `${tl} (${members.length})`, type: "cluster", ctype: type, fids: [], worst: w, severity: null }, id);
+        const sorted = members.sort((a, b) => (SEV_RANK[worst[a]] ?? 9) - (SEV_RANK[worst[b]] ?? 9) || String(byId[a].label).localeCompare(String(byId[b].label)));
+        if (members.length > SPLIT_OVER) {          // big group: one level of severity buckets first
+          const bySev = {};
+          sorted.forEach(m => (bySev[worst[m] || "info"] ||= []).push(m));
+          for (const [sev, ms] of Object.entries(bySev)) {
+            const sid = `${cid}:${sev}`;
+            add({ id: sid, label: `${cap(sev)} · ${tl} (${ms.length})`, type: "cluster", ctype: type, fids: [], worst: sev === "info" ? null : sev, severity: null }, cid);
+            ms.forEach(m => walk(m, sid));
+          }
+        } else sorted.forEach(m => walk(m, cid));
+      } else members.forEach(m => walk(m, id));
+    }
+  };
+  walk("me", null);
+  return T;
+}
+function fpAncestors(T, id) { const out = []; let p = T.parent[id]; while (p) { out.push(p); p = T.parent[p]; } return out; }
+function fpDescendants(T, id) { const out = []; const st = [...(T.kids[id] || [])]; while (st.length) { const k = st.pop(); out.push(k); st.push(...(T.kids[k] || [])); } return out; }
+
+function fpRender(fit = false) {
+  const fp = S.fp, T = fpTree();
+  fp.T = T;
+  if (!fp.expanded) fp.expanded = new Set(["me", ...(T.kids.me || []).filter(k => ["email", "username"].includes(T.nodes[k].type))]);
+  // search
+  const q = fp.q.trim().toLowerCase();
+  fp.matches = q ? Object.values(T.nodes).filter(n => n.id !== "me" && n.type !== "cluster" && String(n.label).toLowerCase().includes(q)).map(n => n.id) : [];
+  const auto = new Set(); fp.matches.forEach(m => fpAncestors(T, m).forEach(a => auto.add(a)));
+  if (fp.focus && T.nodes[fp.focus]) fpAncestors(T, fp.focus).forEach(a => auto.add(a)); else fp.focus = null;
+  $("#fp-qinfo").textContent = q ? `${fp.matches.length} match${fp.matches.length === 1 ? "" : "es"}${fp.matches.length ? " · Enter to step" : ""}` : "";
+  // visible subtree
+  const open = id => fp.expanded.has(id) || auto.has(id);
+  const vis = [], depth = { me: 0 }, vkids = {};
+  (function v(id) { vis.push(id); if (!open(id)) return; for (const k of T.kids[id] || []) { depth[k] = depth[id] + 1; (vkids[id] ||= []).push(k); v(k); } })("me");
+  // radial layout: wedge per node proportional to visible leaves
+  const leaves = {}; for (const id of [...vis].reverse()) leaves[id] = (vkids[id] || []).reduce((s, k) => s + leaves[k], 0) || 1;
+  const R = d => d === 0 ? 0 : 150 + (d - 1) * 125;
+  const pos = { me: [0, 0] };
+  (function place(id, a0, a1) {
+    let a = a0;
+    for (const k of vkids[id] || []) { const span = (a1 - a0) * leaves[k] / leaves[id], mid = a + span / 2;
+      pos[k] = [R(depth[k]) * Math.cos(mid), R(depth[k]) * Math.sin(mid)]; place(k, a, a + span); a += span; }
+  })("me", -Math.PI / 2, 1.5 * Math.PI);
+  // lit set (focus / search)
+  let lit = null;
+  if (fp.focus) lit = new Set([fp.focus, ...fpAncestors(T, fp.focus), ...fpDescendants(T, fp.focus)]);
+  if (fp.matches.length) { lit ||= new Set(); fp.matches.forEach(m => { lit.add(m); fpAncestors(T, m).forEach(a => lit.add(a)); }); }
+  const showLabel = id => vis.length <= 70 || depth[id] <= 2 || (lit && lit.has(id)) || T.nodes[id].type === "cluster";
+  const col = n => n.type === "cluster" ? (NODE_COLORS[n.ctype] || "#888") : (NODE_COLORS[n.type] || "#888");
+  const sevStroke = s => ({ critical: "var(--crit)", high: "var(--high)" })[s];
+  const edgesSvg = vis.filter(id => id !== "me").map(id => {
+    const p = T.parent[id], [x1, y1] = pos[p], [x2, y2] = pos[id];
+    const on = lit && lit.has(id) && lit.has(p), path = fp.matches.length && on;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${path ? "var(--cyan)" : on ? "#56657e" : "#2c3546"}" stroke-width="${on ? 1.8 : 1.1}" opacity="${lit && !on ? .25 : 1}"/>`;
+  }).join("");
+  const nodesSvg = vis.map(id => {
+    const n = T.nodes[id], [x, y] = pos[id], hasKids = (T.kids[id] || []).length, collapsed = hasKids && !open(id);
+    const r = id === "me" ? 26 : n.type === "cluster" ? 15 : depth[id] === 1 ? 12 : 8;
+    const dim = lit && !lit.has(id), match = fp.matches.includes(id), focus = fp.focus === id;
+    const ring = focus ? "var(--text)" : match ? "var(--cyan)" : sevStroke(n.worst) || "var(--card)";
+    const left = x < -5, lx = left ? x - r - 6 : x + r + 6;
+    const hidden = (T.kids[id] || []).length;
+    return `<g class="fp-node" data-id="${esc(id)}" opacity="${dim ? .22 : n.resolved ? .55 : 1}" style="cursor:pointer">
+      <title>${esc(n.type === "cluster" ? n.label : `${TYPE_LABEL[n.type] || cap(n.type)}: ${n.label}`)}${n.worst ? ` · worst: ${n.worst}` : ""}${collapsed ? ` · ${hidden} inside — click to open` : ""}</title>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col(n)}" fill-opacity="${n.type === "cluster" ? .35 : .9}" stroke="${ring}" stroke-width="${focus || match ? 3 : sevStroke(n.worst) ? 2.2 : 2}" ${n.resolved ? 'stroke-dasharray="3 3"' : ""}/>
+      ${collapsed ? `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${hidden > 99 ? 9 : 11}" font-weight="700" fill="var(--text)">${hidden > 999 ? "999+" : hidden}</text>` : ""}
+      ${id === "me" ? `<text x="${x}" y="${y + 46}" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="600">${esc(n.label)}</text>`
+        : showLabel(id) ? `<text x="${lx}" y="${y + 4}" text-anchor="${left ? "end" : "start"}" fill="${match || focus ? "var(--text)" : "var(--muted)"}" font-size="${n.type === "cluster" ? 12.5 : 11.5}" font-weight="${n.type === "cluster" || focus ? 600 : 400}"
+            font-family="${["password", "password_hash", "dob", "ip", "username"].includes(n.type) ? "var(--mono)" : "var(--sans)"}">${esc(String(n.label).length > 34 ? String(n.label).slice(0, 33) + "…" : n.label)}</text>` : ""}</g>`;
+  }).join("");
+  $("#fp-g").innerHTML = edgesSvg + nodesSvg;
+  fp.pos = pos;
+  // frame the visible nodes (plus room for labels); refit on layout changes unless the user has moved the view
+  const xs = vis.map(id => pos[id][0]), ys = vis.map(id => pos[id][1]);
+  fp.box = { x0: Math.min(...xs) - 190, x1: Math.max(...xs) + 190, y0: Math.min(...ys) - 60, y1: Math.max(...ys) + 70 };
+  if (fit || !fp.view || !fp.userView) fpFit(); else fpApplyView();
+  fpLegend(T); fpPanel();
+  $("#fp-g").querySelectorAll(".fp-node").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); fpClick(el.dataset.id); }));
+}
+
+function fpLegend(T) {
+  const fp = S.fp, counts = {};
+  fp.graph.nodes.forEach(n => { if (n.fids.length && !STRUCTURAL.has(n.type)) counts[n.type] = (counts[n.type] || 0) + 1; });
+  $("#fp-legend").innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([t, n]) =>
+    `<button class="chip ${fp.hidden.has(t) ? "" : "on"}" onclick="fpToggleType(${jsArg(t)})" title="${fp.hidden.has(t) ? "Show" : "Hide"} ${esc(TYPE_LABEL[t] || t)}">
+      <i style="background:${NODE_COLORS[t] || "#888"}"></i>${esc(TYPE_LABEL[t] || cap(t))} ${n}</button>`).join("") +
+    (fp.hidden.size ? `<button class="chip" onclick="S.fp.hidden.clear();fpRender()">Show all types</button>` : "");
+}
+function fpToggleType(t) { const h = S.fp.hidden; h.has(t) ? h.delete(t) : h.add(t); fpRender(); }
+function fpClick(id) {
+  const fp = S.fp, T = fp.T;
+  if ((T.kids[id] || []).length && id !== "me") { fp.expanded.has(id) ? fp.expanded.delete(id) : fp.expanded.add(id); }
+  fp.focus = fp.focus === id && !(T.kids[id] || []).length ? null : id;
+  fpRender();
+}
+function fpFocus(id, center) {
+  const fp = S.fp; fp.focus = id; fpRender();
+  if (center && fp.pos[id]) { fp.userView = true; fp.view.x = -fp.pos[id][0]; fp.view.y = -fp.pos[id][1]; fp.view.k = Math.max(fp.view.k, 1.4); fpApplyView(); }
+}
+function fpExpandAll(on) {
+  const T = S.fp.T; S.fp.focus = null;
+  S.fp.expanded = on ? new Set(Object.keys(T.kids)) : new Set(["me", ...(T.kids.me || []).filter(k => ["email", "username"].includes(T.nodes[k].type))]);
+  fpRender(true);
+}
+
+function fpPanel() {
+  const fp = S.fp, T = fp.T, el = $("#fp-panel");
+  if (!fp.focus) {
+    const total = Object.values(fp.findings).filter(f => fp.includeFixed || f.status === "open").length;
+    el.innerHTML = `<h3 style="margin:0 0 6px">Explore your footprint</h3>
+      <p class="muted">Numbered circles are groups — click to open or close them. Click anything else to light up its connections and see the findings behind it here.</p>
+      <p class="muted">Use the coloured chips above to hide whole categories, or the severity filter to cut it down to what matters.</p>
+      <div class="dim" style="font-size:12.5px;margin-top:14px">${total} findings · ${Object.keys(T.nodes).length - 1} nodes</div>`;
+    return;
+  }
+  const n = T.nodes[fp.focus];
+  const ids = [...new Set([fp.focus, ...fpDescendants(T, fp.focus)].flatMap(i => T.nodes[i].fids || []))];
+  const fs = ids.map(i => fp.findings[i]).filter(Boolean).sort((a, b) => SEV_RANK[a.severity] - SEV_RANK[b.severity]);
+  const path = [...fpAncestors(T, fp.focus)].reverse().filter(a => a !== "me").map(a => T.nodes[a].label);
+  const hasKids = (T.kids[fp.focus] || []).length;
+  el.innerHTML = `<div class="muted" style="font-size:12px">${esc(n.type === "cluster" ? "Group" : TYPE_LABEL[n.type] || cap(n.type))}${path.length ? " · " + path.map(esc).join(" › ") : ""}</div>
+    <h3 style="margin:4px 0 8px;overflow-wrap:anywhere">${esc(n.label)}</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${n.worst ? pill(n.worst) : ""}
+      ${hasKids ? `<button class="btn small" onclick="fpClick(${jsArg(fp.focus)})">${fp.expanded.has(fp.focus) ? "Collapse" : "Expand"}</button>` : ""}
+      <button class="btn small" onclick="S.fp.focus=null;fpRender()">Clear</button></div>
+    <div class="muted" style="font-size:12.5px;margin-bottom:6px">${fs.length} finding${fs.length === 1 ? "" : "s"}${hasKids ? " in this branch" : ""}</div>
+    <div class="fp-list">${fs.slice(0, 80).map(f => `<div class="fp-item">
+        <div style="display:flex;gap:8px;align-items:center">${pill(f.severity)}<span class="clamp2" style="flex:1" title="${esc(f.title)}">${esc(f.title)}</span></div>
+        <div class="fp-meta">${f.has_value ? `<span class="val ${f.kind === "password" ? "hot" : ""}">${esc(f.value)}</span>` : ""}
+          <span class="dim">${esc(f.source || "")}${f.source_year ? ` · ${f.source_year}` : ""}${f.status !== "open" ? ` · ${f.status}` : ""}</span></div>
+        <button class="btn small" onclick="openFinding(${f.id})">Open</button></div>`).join("")}
+      ${fs.length > 80 ? `<div class="dim">…and ${fs.length - 80} more — narrow it with the filters.</div>` : ""}
+      ${!fs.length ? `<div class="dim">Structural node: open it to see what's connected.</div>` : ""}</div>`;
+}
+
+// ---- pan / zoom (transform only; no re-render)
+function fpFit() {
+  const b = S.fp.box; S.fp.userView = false;
+  S.fp.view = { x: -(b.x0 + b.x1) / 2, y: -(b.y0 + b.y1) / 2, k: 1 }; fpApplyView();
+}
+function fpApplyView() {
+  const fp = S.fp, svg = $("#fp-svg"); if (!svg) return;
+  const w = svg.clientWidth || 900, h = svg.clientHeight || 700, b = fp.box;
+  const base = Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0), 1.6);
+  const k = base * fp.view.k;
+  $("#fp-g").setAttribute("transform", `translate(${w / 2 + fp.view.x * k},${h / 2 + fp.view.y * k}) scale(${k})`);
+  fp.scale = k;
+}
+function fpZoom(f) { const v = S.fp.view; S.fp.userView = true; v.k = Math.min(12, Math.max(0.3, v.k * f)); fpApplyView(); }
+function fpBindPanZoom() {
+  const svg = $("#fp-svg"); let drag = null;
+  svg.addEventListener("wheel", e => {
+    e.preventDefault(); const fp = S.fp, r = svg.getBoundingClientRect(); fp.userView = true;
+    const f = e.deltaY < 0 ? 1.15 : 1 / 1.15, k0 = fp.scale;
+    // keep the point under the cursor fixed
+    const mx = (e.clientX - r.left - r.width / 2) / k0 - fp.view.x, my = (e.clientY - r.top - r.height / 2) / k0 - fp.view.y;
+    fp.view.k = Math.min(12, Math.max(0.3, fp.view.k * f)); fpApplyView();
+    const k1 = fp.scale; fp.view.x = (e.clientX - r.left - r.width / 2) / k1 - mx; fp.view.y = (e.clientY - r.top - r.height / 2) / k1 - my; fpApplyView();
+  }, { passive: false });
+  svg.addEventListener("pointerdown", e => { if (e.target.closest(".fp-node")) return; drag = { x: e.clientX, y: e.clientY, vx: S.fp.view.x, vy: S.fp.view.y, moved: false }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) S.fp.userView = true; S.fp.view.x = drag.vx + dx / S.fp.scale; S.fp.view.y = drag.vy + dy / S.fp.scale; fpApplyView(); });
+  svg.addEventListener("pointerup", () => { if (drag && !drag.moved && S.fp.focus) { S.fp.focus = null; fpRender(); } drag = null; });
+  window.addEventListener("resize", () => { if ($("#fp-svg")) fpApplyView(); });
+}
+
+// ---------------------------------------------------------------- removals
+async function removals() {
+  const [rows, brokers] = await Promise.all([api(`/api/removals/${S.id}`), api("/api/brokers")]);
+  const tracked = new Set(rows.map(r => r.broker_id));
+  const by = s => rows.filter(r => r.status === s).length;
+  const parentGroups = {};
+  rows.forEach(r => { const p = r.broker.parent; if (p && ["found", "relisted"].includes(r.status)) (parentGroups[p] ||= []).push(r.broker.name); });
+  $("#main").innerHTML = header("Data broker removals", "Every people-search listing found, and where its opt-out stands. Listings are re-checked on the next-check date and flagged if they come back.") + `
+  <div class="grid g4" style="margin-bottom:20px">
+    ${[["To send", by("found") + by("relisted"), "var(--accent)"], ["Sent", by("sent"), "var(--blue)"], ["In review", by("in_review"), "var(--amber)"], ["Removed", by("removed"), "var(--green)"]]
+      .map(([l, n, c]) => `<div class="card kpi"><div class="label">${l}</div><div class="num" style="color:${c}">${n}</div></div>`).join("")}</div>
+  ${Object.entries(parentGroups).filter(([, v]) => v.length > 1).map(([p, v]) => `<div class="banner">One ${esc(p)} opt-out covers ${v.map(esc).join(", ")}.</div>`).join("")}
+  <div class="card"><table>
+    <tr><th>Broker</th><th>Listing</th><th>Method</th><th>Found</th><th>Next check</th><th>Status</th><th></th></tr>
+    ${rows.map(r => `<tr>
+      <td><b>${esc(r.broker.name)}</b>${r.broker.parent ? `<div class="dim" style="font-size:12.5px">${esc(r.broker.parent)}</div>` : ""}</td>
+      <td style="max-width:220px" class="val">${safeUrl(r.listing_url) ? `<a href="${esc(safeUrl(r.listing_url))}" target="_blank" rel="noopener noreferrer">${esc(r.listing_url.replace(/^https?:\/\/(www\.)?/, ""))}</a>` : `<span class="dim">—</span>`}</td>
+      <td class="muted">${esc(cap(r.broker.method || "form"))}${r.broker.notes ? `<div class="dim" style="font-size:12px;max-width:220px">${esc(r.broker.notes)}</div>` : ""}</td>
+      <td class="muted">${fmtDate(r.found_at)}</td>
+      <td class="${r.due ? "hot" : "muted"}">${r.next_check ? esc(r.next_check) + (r.due ? " · due" : "") : "—"}</td>
+      <td><select style="width:auto;padding:4px 8px" onchange="setRemoval(${r.id}, this.value)">
+        ${["found", "sent", "in_review", "removed", "relisted", "not_listed"].map(s => `<option value="${s}" ${r.status === s ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></td>
+      <td style="text-align:right;white-space:nowrap">${safeUrl(r.broker.optout_url) ? `<a class="btn small" href="${esc(safeUrl(r.broker.optout_url))}" target="_blank" rel="noopener noreferrer">Opt out ↗</a>` : ""}
+        <button class="btn small" onclick="showDraft(${r.id})">Draft</button></td></tr>`).join("") || `<tr><td colspan="7" class="empty">No listings tracked yet. Name scans add brokers automatically; you can also add one below.</td></tr>`}
+  </table>
+  <div style="display:flex;gap:10px;margin-top:16px;align-items:end;flex-wrap:wrap" class="no-print">
+    <label style="width:260px">Track a broker manually<select id="addBroker">${brokers.filter(b => !tracked.has(b.id)).map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.regions?.includes("ca") ? " 🇨🇦" : ""}</option>`).join("")}</select></label>
+    <label style="flex:1;min-width:220px">Listing URL (optional)<input id="addUrl" placeholder="https://…"></label>
+    <button class="btn" onclick="addRemoval()">Add</button></div></div>`;
+}
+async function setRemoval(id, st) { await api(`/api/removals/${S.id}/${id}`, { method: "POST", body: { status: st } }); toast(`Marked ${cap(st).toLowerCase()}`); await loadIdentities(); removals(); }
+async function addRemoval() { await api(`/api/removals/${S.id}`, { method: "POST", body: { broker_id: $("#addBroker").value, listing_url: $("#addUrl").value || null } }); removals(); }
+async function showDraft(id) {
+  const d = await api(`/api/removals/${S.id}/${id}/draft`);
+  openDrawer(`<div class="muted">Opt-out request</div><h3>${esc(d.subject)}</h3>
+    <p class="muted">${d.method === "form" ? "This broker uses a web form — paste this into any free-text field, or send it if the form stalls." : d.method === "carrier" ? "Listings come from your phone carrier's directory feed — ask the carrier for an unlisted number first." : "Send this to the broker's privacy contact."}</p>
+    ${d.to ? `<label>To<input value="${esc(d.to)}" readonly></label>` : ""}
+    <label style="margin-top:10px">Message<textarea id="draftBody" rows="18">${esc(d.body)}</textarea></label>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn primary" onclick="navigator.clipboard.writeText($('#draftBody').value).then(()=>toast('Copied'))">Copy</button>
+      ${safeUrl(d.optout_url) ? `<a class="btn" href="${esc(safeUrl(d.optout_url))}" target="_blank" rel="noopener noreferrer">Open opt-out page ↗</a>` : ""}</div>`);
+}
+
+// ---------------------------------------------------------------- report
+async function report() {
+  const days = +(hashParams().get("days") || 30);
+  const r = await api(`/api/report/${S.id}?days=${days}`);
+  const G = r.groups_meta, ident = r.identity;
+  const reportId = `EW-${r.period.to.replace(/-/g, "")}-${ident.id}`;
+  $("#main").innerHTML = `<div class="top"><div><div class="whose">${esc(ident.name)}${ident.emails[0] ? " · " + esc(ident.emails[0]) : ""}</div><h1>Report</h1><p>Print or save as PDF from your browser.</p></div>
+    <div style="display:flex;gap:8px"><select style="width:auto" onchange="go('report', {days: this.value})">${[7, 30, 90, 365].map(d => `<option value="${d}" ${d === days ? "selected" : ""}>Last ${d} days</option>`).join("")}</select>
+    <button class="btn primary" onclick="window.print()">Print / Save PDF</button></div></div>
+  <div class="report">
+    <div class="eyebrow">Identity protection report · private</div>
+    <h1 style="margin-top:8px">${esc(ident.name)}</h1>
+    <div class="meta">
+      <div><span>Report period</span>${esc(r.period.from)} – ${esc(r.period.to)}</div>
+      <div><span>Generated</span>${new Date(r.generated).toLocaleString()}</div>
+      <div><span>Report ID</span>${esc(reportId)}</div></div>
+    <h2>01 · Executive summary</h2>
+    <p>From ${esc(r.period.from)} to ${esc(r.period.to)}, ${r.open} exposure${r.open === 1 ? " is" : "s are"} open. ${r.new_in_period} new finding${r.new_in_period === 1 ? " was" : "s were"} detected and ${r.fixed_in_period} resolved in this period.</p>
+    <div class="kpis"><div><span class="muted">Protection score</span><b>${r.score}%</b>${esc(scoreNote(r.score))}</div>
+      <div><span class="muted">Open issues</span><b>${r.open}</b>${r.by_severity.critical} critical · ${r.by_severity.high} high</div>
+      <div><span class="muted">Fixed</span><b>${r.fixed_in_period}</b>in this period</div>
+      <div><span class="muted">Broker removals</span><b>${r.removals.removed || 0}</b>of ${Object.values(r.removals).reduce((a, b) => a + b, 0)} listings</div></div>
+    <h2>Protection over time</h2>${lineChart(r.history, true)}
+    <h2>Priority actions</h2>
+    <table><tr><th>Group</th><th>Findings</th><th>Highest</th><th>Fix within</th></tr>
+      ${r.groups.map(g => `<tr><td>${esc(g.title)}</td><td>${g.count}</td><td>${pill(g.highest)}</td><td>${esc(g.fix_within)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing is open.</td></tr>`}</table>
+    <h2 class="page-break">02 · Findings</h2><p class="muted">Personal values are masked. Secrets are never printed in full.</p>
+    <table class="ftable"><colgroup><col style="width:96px"><col><col style="width:24%"><col style="width:20%"><col style="width:96px"></colgroup>
+      <tr><th>Severity</th><th>Finding</th><th>Value</th><th>Source</th><th>First seen</th></tr>
+      ${r.findings.map(f => `<tr><td>${pill(f.severity)}</td><td>${esc(f.title)}<div class="muted" style="font-size:12px">${esc(G[f.group_key]?.title || "")}</div></td>
+        <td class="val" style="max-width:200px">${esc(f.value || "—")}</td><td>${esc(f.source || "—")} ${f.source_year ? `(${f.source_year})` : ""}</td><td style="white-space:nowrap">${esc(f.first_seen.slice(0, 10))}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No open findings.</td></tr>`}</table>
+    <h2>03 · Scans</h2>
+    <table><tr><th>Scan</th><th>What it checks</th><th>Runs</th><th>Open</th><th>Last run</th></tr>
+      ${r.scans.map(s => `<tr><td>${esc(s.name)}</td><td class="muted">${esc(s.description)}</td><td>${s.runs}</td><td>${s.open_findings}</td><td>${s.last ? esc(s.last.started_at.slice(0, 10)) + " · " + esc(s.last.status) : "—"}</td></tr>`).join("")}</table>
+    <h2>04 · Data broker removals</h2>
+    <table><tr><th>Broker</th><th>Status</th><th>Found</th><th>Next check</th></tr>
+      ${r.removals_list.map(x => `<tr><td>${esc(x.broker.name)}</td><td>${esc(cap(x.status))}</td><td>${esc((x.found_at || "").slice(0, 10))}</td><td>${esc(x.next_check || "—")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No listings tracked.</td></tr>`}</table>
+    <h2 class="page-break">Appendix · Finding groups explained</h2>
+    ${r.groups.map(g => `<h3 style="margin:18px 0 4px">${esc(G[g.key].title)}</h3><p style="margin:0 0 6px">${esc(G[g.key].what)} ${esc(G[g.key].why)}</p>
+      <ol style="margin:0;padding-left:20px">${G[g.key].steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`).join("") || `<p class="muted">No findings in this period.</p>`}
+    <h2>Appendix · Methodology</h2>
+    <table><tr><th>Severity</th><th>What it means</th><th>Fix within</th></tr>
+      ${[["critical", "Exploitable now, or already exposed, with serious impact."], ["high", "Likely to be used against you with little effort."], ["medium", "A real risk that needs extra conditions to exploit."], ["low", "Limited impact. Fix it alongside related work."], ["info", "An observation. Nothing to fix."]]
+        .map(([s, w]) => `<tr><td>${pill(s)}</td><td>${w}</td><td>${S.meta.fix_within[s]}</td></tr>`).join("")}</table>
+    <p class="muted" style="margin-top:14px">Protection score is 0–100 (higher is safer); open findings lower it by severity with diminishing weight. Findings that disappear from every source in a complete scan are resolved automatically and reopen if they return.</p>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- identities
+async function identities() {
+  const ident = S.identities.find(i => i.id === S.id);
+  // Each form gets its own field ids (e_ = edit current, n_ = new) so one can never read the other's values.
+  const form = (i = {}, p = "e") => `
+    <div class="form-grid">
+      <label>Identity name (a label, e.g. “Personal”)<input id="${p}_name" value="${esc(i.name || "")}" placeholder="Personal"></label>
+      <label>Location (city, province)<input id="${p}_loc" value="${esc(i.location || "")}" placeholder="Springfield, Ontario"></label>
+      <label>Full names to search (one per line)<textarea id="${p}_names" rows="3" placeholder="Janet Example\nJan Example">${esc((i.names || []).join("\n"))}</textarea>
+        <span class="dim" style="font-size:12px">Used by Your Name Online. Add your legal name plus the version you go by. Each name costs about 26 Brave searches per run.</span></label>
+      <label>Email addresses (one per line)<textarea id="${p}_emails" rows="4">${esc((i.emails || []).join("\n"))}</textarea></label>
+      <label>Usernames (one per line)<textarea id="${p}_users" rows="4">${esc((i.usernames || []).join("\n"))}</textarea></label>
+      <label>Phone numbers (one per line)<textarea id="${p}_phones" rows="3" placeholder="+1 613 555 0100">${esc((i.phones || []).join("\n"))}</textarea>
+        <span class="dim" style="font-size:12px">Searched in breach data (DeHashed / LeakCheck Pro) and for registered accounts (ignorant). Include +country code if outside North America.</span></label>
+      <label>Home Wi-Fi network names (one per line)<textarea id="${p}_ssids" rows="3" placeholder="MyHomeWifi | AA:BB:CC:DD:EE:FF">${esc((i.ssids || []).join("\n"))}</textarea>
+        <span class="dim" style="font-size:12px">Looked up on WiGLE. The router MAC (BSSID, on the router's label or admin page) after a | is optional but gives an exact match.</span></label>
+      <label>Domains you own (one per line)<textarea id="${p}_domains" rows="3" placeholder="example.ca">${esc((i.domains || []).join("\n"))}</textarea></label></div>`;
+  window.newForm = () => form({}, "n") + `<div style="margin-top:16px"><button class="btn primary" onclick="saveIdentity(null)">Add and scan</button></div>`;
+  const counts = ident ? await api(`/api/identities/${ident.id}/counts`) : null;
+  $("#main").innerHTML = header("Identities", "Each identity has its own dashboard, score, report and removals. Keep separate personas (work, personal, old accounts) as separate identities.") + `
+    ${ident ? `<div class="card" style="margin-bottom:20px"><div class="card-head"><div><h2>${esc(ident.name)} · identifiers and results</h2>
+      <p>Clear an identifier's results to start it fresh, or move it to its own identity — its findings move with it, no re-scan needed.</p></div></div>
+      <table><tr><th>Identifier</th><th>Type</th><th>Findings</th><th></th></tr>
+      ${[...ident.emails.map(v => [v, "Email"]), ...ident.usernames.map(v => [v, "Username"]), ...(ident.phones || []).map(v => [v, "Phone"])].map(([v, t]) => `<tr>
+        <td class="val">${esc(v)}</td><td class="muted">${t}</td><td>${counts.identifiers[v] ?? 0}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="btn small" onclick="splitIdentifier(${jsArg(v)})" ${ident.emails.length + ident.usernames.length + (ident.phones || []).length < 2 ? "disabled title='Only identifier on this identity'" : ""}>Move to own identity</button>
+          <button class="btn small" onclick="clearResults(${jsArg(v)}, ${+(counts.identifiers[v] ?? 0)})">Clear results</button></td></tr>`).join("")}
+      ${counts.identity_wide ? `<tr><td class="muted" colspan="2">Name, broker and domain results (whole identity)</td><td>${counts.identity_wide}</td><td></td></tr>` : ""}
+      </table>
+      <div class="foot-row" style="justify-content:space-between"><span class="muted">Clearing everything removes findings, scan history, score history, removals and suggestions. Identifiers are kept.</span>
+        <span style="display:flex;gap:8px"><button class="btn small" onclick="clearResults(null)">Clear all results</button>
+        <button class="btn small danger" onclick="clearResults(null, 0, true)">Clear and start fresh</button></span></div></div>` : ""}
+    <div class="grid g2">
+      ${ident ? `<div class="card"><div class="card-head"><div><h2>Edit ${esc(ident.name)}</h2></div></div>${form(ident, "e")}
+        <div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" onclick="saveIdentity(${ident.id})">Save</button>
+        <button class="btn" onclick="deleteIdentity(${ident.id})">Delete</button></div></div>` : ""}
+      <div class="card" id="newcard"><div class="card-head"><div><h2>Add an identity</h2><p>Only add people who've agreed to be monitored.</p></div></div>
+        <div id="newform">${ident && !hashParams().get("new") ? `<button class="btn" onclick="$('#newform').innerHTML=newForm();$('#n_name').focus()">New identity</button>` : newForm()}</div></div></div>`;
+  if (!ident) $("#newform").innerHTML = newForm();
+  if (hashParams().get("new")) { $("#newcard").scrollIntoView({ block: "center" }); $("#n_name")?.focus(); }
+}
+function readForm(p) {
+  const lines = id => $(`#${p}_${id}`).value.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  return { name: $(`#${p}_name`).value.trim(), location: $(`#${p}_loc`).value.trim() || null, emails: lines("emails"),
+           usernames: lines("users"), phones: $(`#${p}_phones`).value.split(/\n/).map(s => s.trim()).filter(Boolean), domains: lines("domains"),
+           ssids: $(`#${p}_ssids`).value.split(/\n/).map(s => s.trim()).filter(Boolean),
+           names: $(`#${p}_names`).value.split(/\n/).map(s => s.trim()).filter(Boolean) };
+}
+async function saveIdentity(id) {
+  const body = readForm(id ? "e" : "n");
+  if (!body.name) return toast("Name is required");
+  if (!id && !body.emails.length && !body.usernames.length) return toast("Add at least one email or username");
+  try {
+    if (id) { await api(`/api/identities/${id}`, { method: "PUT", body }); toast("Saved"); await loadIdentities(); route(); return; }
+    const created = await api("/api/identities", { method: "POST", body });
+    localStorage.setItem("ew.id", created.id);
+    S.id = created.id; S._findings = null; S.tlAll = false;
+    await loadIdentities();
+    go("dashboard");
+    const r = await api("/api/scan", { method: "POST", body: { identity_id: created.id } });
+    toast(r.queued ? `Added ${created.name} — its scan will start when the current one finishes` : `Added ${created.name} — scanning now`);
+    watchScan();
+  } catch (e) { toast(e.message); }
+}
+async function clearResults(identifier, n, rescan = false) {
+  const what = identifier ? `the ${n} result${n === 1 ? "" : "s"} found for ${identifier}` : "all results for this identity: findings, scan history, score history, removals and suggestions";
+  const ok = await ask({ title: rescan ? "Clear and start fresh?" : "Clear results?", danger: true, ok: rescan ? "Clear and rescan" : "Clear",
+    body: `This deletes ${what}. Your emails and usernames are kept.${rescan ? "\n\nA new full scan starts right after (DeHashed: 1 credit per email/username)." : "\n\nThe next scan will find them again if they still exist."}` });
+  if (!ok) return;
+  try {
+    const r = await api(`/api/identities/${S.id}/clear`, { method: "POST", body: { identifier, rescan } });
+    toast(`Cleared ${r.deleted} finding${r.deleted === 1 ? "" : "s"}${r.scan_started ? " — new scan started" : ""}`);
+    await loadIdentities();
+    if (r.scan_started) { go("dashboard"); return watchScan(); }
+    route();
+  } catch (e) { toast(e.message); }
+}
+async function splitIdentifier(identifier) {
+  const ident = S.identities.find(i => i.id === S.id);
+  const name = await ask({ title: `Move ${identifier} to its own identity`, body: "Its findings and suggestions move with it — no re-scan needed. Name for the new identity:",
+    ok: "Move", input: ident.name });
+  if (name === null) return;
+  try {
+    const r = await api(`/api/identities/${S.id}/split`, { method: "POST", body: { identifier, name: name.trim() || ident.name } });
+    localStorage.setItem("ew.id", r.id); toast(`Moved ${identifier} to its own identity`); await loadIdentities(); go("dashboard"); route();
+  } catch (e) { toast(e.message); }
+}
+async function deleteIdentity(id) {
+  if (!await ask({ title: "Delete this identity?", body: "Deletes the identity and all its findings, scans and removal history. This can't be undone.", ok: "Delete", danger: true })) return;
+  await api(`/api/identities/${id}`, { method: "DELETE" }); localStorage.removeItem("ew.id"); await loadIdentities(); route();
+}
+
+// ---------------------------------------------------------------- settings
+async function settings() {
+  const s = S.settings = await api("/api/settings");
+  const src = [
+    ["hibp", "Have I Been Pwned", "Breaches + pastes (and stealer logs on plans that include them)", "HIBP_API_KEY"],
+    ["leakcheck", "LeakCheck public API", "Second breach index, free", "built in"],
+    ["hudsonrock", "Hudson Rock Cavalier", "Infostealer logs by email and username, free", "built in"],
+    ["pwnedpasswords", "Pwned Passwords", "Marks leaked passwords 'in circulation' (k-anonymity), free", "built in"],
+    ["dehashed", "DeHashed", "Leaked passwords, usernames, IPs, DOB per breach — Email Address Check", "DEHASHED_API_KEY"],
+    ["leakcheck_pro", "LeakCheck Pro", "Leaked passwords + personal fields with breach dates — Email Address Check", "LEAKCHECK_API_KEY"],
+    ["breachdirectory", "BreachDirectory", "Partial passwords + SHA-1 per breach (RapidAPI) — Email Address Check", "BREACHDIRECTORY_API_KEY"],
+    ["holehe", "holehe", "Online account discovery", "pip install holehe"],
+    ["ignorant", "ignorant", "Which services your phone number is registered with", "pip install ignorant"],
+    ["wigle", "WiGLE", "Whether your home Wi-Fi is on the public wardriving map (free account)", "WIGLE_API_KEY"],
+    ["brave", "Brave Search API", "Your Name Online + broker listing discovery", "BRAVE_API_KEY"],
+    ["emailrep", "EmailRep", "Email reputation (optional)", "EMAILREP_API_KEY"],
+    ["intelx", "Intelligence X", "Leak files, combolists, pastes and dark-web documents (free account works)", "INTELX_API_KEY"],
+    ["shodan", "Shodan", "Home IP and domain exposure: ports, banners, CVEs, subdomains, rescans", "SHODAN_API_KEY"],
+    ["internetdb", "Shodan InternetDB", "Free fallback for home IP exposure when no Shodan key", "built in"],
+    ["whatsmyname", "WhatsMyName", "Username search across ~700 sites", "built in"],
+    ["maigret", "Maigret", "Username search + profile data extraction", "pip install maigret"],
+  ];
+  $("#main").innerHTML = header("Settings", "Sources and alerts are configured in config.yaml or environment variables, then restart the container.") + `
+  <div class="grid g2"><div class="card"><div class="card-head"><div><h2>Data sources</h2></div></div><table>
+    ${src.map(([k, n, d, how]) => `<tr><td><b>${n}</b><div class="muted" style="font-size:12.5px">${d}</div></td><td>${s.sources[k] ? status("ok") : `<span class="status st-skipped">Off</span>`}</td><td class="dim" style="font-size:12.5px">${s.sources[k] ? "" : esc(how)}</td></tr>`).join("")}
+  </table></div>
+  <div class="card"><div class="card-head"><div><h2>Monitoring & alerts</h2></div></div><table>
+    <tr><td>Scan interval</td><td>Every ${s.scan_interval_hours}h</td></tr>
+    <tr><td>Store leaked secrets</td><td>${s.store_secrets ? "Yes — masked in UI, revealed on click" : "No — masked only"}</td></tr>
+    <tr><td>Web auth</td><td>${s.auth ? status("ok") : `<span class="status st-error">Localhost only</span>`}</td></tr>
+    ${Object.entries(s.alerts).map(([k, v]) => `<tr><td>${cap(k)} alerts</td><td>${v ? status("ok") : `<span class="status st-skipped">Off</span>`}</td></tr>`).join("")}
+  </table><div style="margin-top:14px"><button class="btn" onclick="api('/api/alerts/test',{method:'POST'}).then(r=>toast(r.sent.length?'Sent via '+r.sent.join(', '):'No alert channels configured'))">Send test alert</button></div></div></div>`;
+}
+
+boot().catch(e => { $("#main").innerHTML = `<div class="card">Couldn't start: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
