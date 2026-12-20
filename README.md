@@ -28,7 +28,7 @@ Checks without a key are skipped and marked in the Scans view; the others still 
 ## Run it
 
 ```bash
-git clone https://github.com/<you>/exposure-watch.git && cd exposure-watch
+git clone https://github.com/ClamPowder/Exposure-Watch.git && cd exposure-watch
 cp .env.example .env               # set APP_PASSWORD and whatever keys you have
 cp config.example.yaml config.yaml # put your name, location, emails, usernames
 docker compose up -d --build

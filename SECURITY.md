@@ -27,6 +27,25 @@ Basic auth is sent with every request, so on anything other than localhost reach
 
 Rotate it at the provider straight away (every key in `.env.example` links to where it's managed), then update `.env` and restart. If a key was ever committed, rotating it is the fix: rewriting git history doesn't remove copies that were already cloned or cached.
 
+## What leaves your machine
+
+Exposure Watch has no telemetry and no backend of its own. Every outbound request is to a service you configured, and each one learns what it's asked about. Pick providers with that in mind.
+
+| Sent | To | When |
+|---|---|---|
+| Email addresses | Have I Been Pwned, LeakCheck, Hudson Rock, EmailRep, Intelligence X, plus DeHashed / LeakCheck Pro / BreachDirectory if keyed | Breach, stealer, reputation and leak checks |
+| Usernames, phone numbers | DeHashed, LeakCheck Pro, BreachDirectory (if keyed) | Email Address Check |
+| First 5 hex chars of each leaked password's SHA-1 | Pwned Passwords (k-anonymity, padded responses) | Password checks. The password itself never leaves |
+| Email / phone, as sign-up or reset probes | The sites themselves, via holehe and ignorant (run locally) | Account discovery. Sites see a lookup from your IP |
+| Usernames, as profile URL requests | ~700 sites via WhatsMyName, more via Maigret | Weekly username search |
+| Your full name and location | Brave Search API | Your Name Online |
+| Your public IP | ipify (to detect it), Shodan or InternetDB | Internet Exposure. Set `detect_public_ip: false` to skip ipify |
+| Wi-Fi SSID / router MAC | WiGLE | Home Wi-Fi Location |
+| Your domains | crt.sh, Shodan DNS | Domain Exposure |
+| Finding titles and counts, never values | Your ntfy topic, webhook or SMTP server | Alerts |
+
+Every request also carries your public IP. Run it behind a VPN if you don't want providers tying lookups to your home connection, though some providers block VPN ranges. A public `ntfy.sh` topic is readable by anyone who guesses its name: use a long random topic or self-host ntfy.
+
 ## Reporting a vulnerability
 
 Please open a private security advisory on this repository (Security → Advisories → Report a vulnerability) rather than a public issue.
