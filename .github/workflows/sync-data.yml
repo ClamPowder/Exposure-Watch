@@ -10,7 +10,7 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false   # pip-installed code can't read the write token from .git/config
       - name: Download latest builds
@@ -18,10 +18,10 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/ClamPowder/Account-Deletions/main/dist/accounts.json -o deletions.json
           curl -fsSL https://raw.githubusercontent.com/ClamPowder/ca-broker-optouts/main/dist/brokers.json -o ca-brokers.json
           python -c "import json; [json.load(open(f)) for f in ('deletions.json', 'ca-brokers.json')]"
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt -r requirements-dev.txt && python -m pytest -q
-      - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: sync-datasets
           title: "Sync Account Deletions and Canadian broker datasets"
