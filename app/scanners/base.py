@@ -104,7 +104,7 @@ _pwned_cache: dict[str, int] = {}
 
 def pwned_password_count(password: str, client: httpx.Client) -> int | None:
     """Free k-anonymity Pwned Passwords lookup. Only the first 5 SHA-1 hex chars leave the box."""
-    return pwned_sha1_count(hashlib.sha1(password.encode("utf-8", "ignore")).hexdigest(), client)
+    return pwned_sha1_count(hashlib.sha1(password.encode("utf-8", "ignore"), usedforsecurity=False).hexdigest(), client)  # the API is keyed on SHA-1
 
 
 def pwned_sha1_count(sha1: str, client: httpx.Client) -> int | None:

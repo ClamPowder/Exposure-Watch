@@ -13,7 +13,7 @@ Exposure Watch stores leaked credentials and personal details about the people i
 
 ## Built-in protections
 
-- **DNS rebinding:** without a password, only `localhost`, `127.0.0.1` and `[::1]` (plus anything in `ALLOWED_HOSTS`) are accepted as the Host, so a malicious web page can't re-point its domain at your machine and read your data.
+- **DNS rebinding:** without a password, only `localhost`, `127.0.0.1` and `[::1]` are accepted as the Host (any other name, even one in `ALLOWED_HOSTS`, needs `APP_PASSWORD`, because a local reverse proxy or Tailscale serve makes every request look local), so a malicious web page can't re-point its domain at your machine and read your data.
 - **CSRF:** every write must be a same-origin `application/json` request; anything another site could send from your browser is refused.
 - **Login throttling:** 10 failed sign-ins from one address locks it out for 5 minutes. The example `APP_PASSWORD` is refused.
 - **Untrusted data in the UI:** breach and site data is escaped for its context, links only open `http(s)` URLs, and a Content-Security-Policy stops the page talking to any other host.
@@ -45,6 +45,10 @@ Exposure Watch has no telemetry and no backend of its own. Every outbound reques
 | Finding titles and counts, never values | Your ntfy topic, webhook or SMTP server | Alerts |
 
 Every request also carries your public IP. Run it behind a VPN if you don't want providers tying lookups to your home connection, though some providers block VPN ranges. A public `ntfy.sh` topic is readable by anyone who guesses its name: use a long random topic or self-host ntfy.
+
+## Known issues
+
+- **Maigret (optional) pins `soupsieve<3.0`**, which has CPU-exhaustion bugs on hostile HTML (CVE-2026-126190, -126191, -126193; fixed in 4.0). Maigret parses pages from thousands of sites, so a malicious one could stall it. Exposure Watch runs Maigret in a separate process and kills it after 20 minutes, so the worst case is a skipped username search. Leave Maigret uninstalled if you'd rather not carry it; WhatsMyName still runs.
 
 ## Reporting a vulnerability
 

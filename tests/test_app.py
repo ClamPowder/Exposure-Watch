@@ -826,10 +826,17 @@ def test_dns_rebinding_blocked_without_password(local_client):
     assert r.status_code == 421
 
 
-def test_allowed_hosts_extend_the_list(local_client, monkeypatch):
+def test_allowed_hosts_need_a_password(local_client, monkeypatch):
+    """A proxy on the same machine (nginx, Caddy, Tailscale serve/funnel) makes requests look local, so a
+    forwarded host name must never get in without APP_PASSWORD, even if it's listed."""
     c, m = local_client
     monkeypatch.setattr(m.settings, "allowed_hosts", ["nas.tailnet.ts.net"])
-    assert c.get("/api/identities", headers={"Host": "nas.tailnet.ts.net:8088"}).status_code == 200
+    assert c.get("/api/identities", headers={"Host": "nas.tailnet.ts.net:8088"}).status_code == 421
+    monkeypatch.setattr(m.settings, "app_password", "a-long-real-password")
+    auth = {"Authorization": "Basic " + base64.b64encode(b"admin:a-long-real-password").decode()}
+    assert c.get("/api/identities", headers={"Host": "nas.tailnet.ts.net:8088", **auth}).status_code == 200
+    assert c.get("/api/identities", headers={"Host": "nas.tailnet.ts.net:8088"}).status_code == 401
+    assert c.get("/api/identities", headers={"Host": "other.example", **auth}).status_code == 421
 
 
 def test_csrf_writes_blocked(local_client):

@@ -90,11 +90,16 @@ def host_name(request: Request) -> str:
 def host_allowed(request: Request) -> bool:
     """Blocks DNS rebinding: a web page whose domain re-resolves to 127.0.0.1 still sends its own Host header."""
     name = host_name(request)
-    if name in LOCAL_NAMES or name in settings.allowed_hosts:
+    if name in LOCAL_NAMES:
         return True
+    # Any other name means something is forwarding to us (a reverse proxy, Tailscale serve/funnel, a LAN
+    # binding). A local proxy makes every request look like it comes from 127.0.0.1, which would skip the
+    # password check, so non-local names always need APP_PASSWORD.
+    if not settings.app_password:
+        return False
     # With a password the browser won't send your credentials to a rebound origin, so any host is fine
     # unless you've listed the ones you use.
-    return bool(settings.app_password) and not settings.allowed_hosts
+    return name in settings.allowed_hosts or not settings.allowed_hosts
 
 
 def cross_site_write(request: Request) -> bool:
@@ -116,7 +121,7 @@ async def auth(request: Request, call_next):
                             status_code=503)
     if not host_allowed(request):
         return JSONResponse({"detail": f"Host '{host_name(request)}' isn't allowed. Open the app via localhost, "
-                                       "or add this name to ALLOWED_HOSTS (and set APP_PASSWORD)."}, status_code=421)
+                                       "or set APP_PASSWORD (and list this name in ALLOWED_HOSTS)."}, status_code=421)
     ip = request.client.host if request.client else ""
     if settings.app_password:
         fails = _failures[ip]
