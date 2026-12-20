@@ -921,3 +921,34 @@ def test_db_files_owner_only(tmp_path):
     d.event("x", "y")
     for f in tmp_path.iterdir():
         assert (f.stat().st_mode & 0o077) == 0, f
+
+
+# ---------------------------------------------------------------- Canadian broker dataset
+def test_ca_brokers_merge_fills_gaps_without_overriding_local():
+    from app.config import merge_brokers
+    local = [{"id": "radaris", "name": "Radaris", "domain": "radaris.com", "optout_url": "https://local/optout",
+              "method": "form", "regions": ["us"]}]
+    ca = [{"id": "radaris", "name": "Radaris CA", "category": "people_search", "domains": ["radaris.com", "radaris.ca"],
+           "method": "form", "url": "https://ca/optout", "notes": "Covers radaris.ca", "source": "https://x", "verified": None},
+          {"id": "canada-post-addressed", "name": "Canada Post", "category": "marketing", "domains": ["canadapost.ca"],
+           "method": "form", "url": "https://cp/optout", "source": "https://x", "verified": "2026-12-20"},
+          {"id": "carrier-unlisting", "name": "Phone provider", "category": "telecom", "domains": [],
+           "method": "carrier", "url": "https://carrier", "source": "https://x", "verified": None}]
+    out = {b["id"]: b for b in merge_brokers(local, ca)}
+    r = out["radaris"]
+    assert r["name"] == "Radaris" and r["optout_url"] == "https://local/optout"   # local wins
+    assert r["regions"] == ["ca", "us"] and "radaris.ca" in r["alt_domains"] and r["notes"] == "Covers radaris.ca"
+    cp = out["canada-post-addressed"]
+    assert cp["regions"] == ["ca"] and cp["searchable"] is False and cp["optout_url"] == "https://cp/optout"
+    assert out["carrier-unlisting"]["domain"] == "" and out["carrier-unlisting"]["searchable"] is False
+
+
+def test_shipped_brokers_load_and_drafts_work_without_domain():
+    from app.config import load_brokers
+    from app.removals import draft_request
+    brokers = load_brokers()
+    ids = [b["id"] for b in brokers]
+    assert len(ids) == len(set(ids))
+    assert {"canada-post-addressed", "elections-canada", "zoominfo"} <= set(ids)
+    d = draft_request(next(b for b in brokers if b["id"] == "carrier-unlisting"), {"name": "Sample Person"}, None)
+    assert "suppress it from your services" in d["body"]

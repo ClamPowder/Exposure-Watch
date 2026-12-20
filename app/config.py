@@ -1,6 +1,7 @@
 """Configuration: config.yaml + environment variables (env wins for secrets)."""
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +20,7 @@ DATA_DIR = Path(os.environ.get("EW_DATA_DIR", BASE_DIR / "data"))
 CONFIG_PATH = Path(os.environ.get("EW_CONFIG", BASE_DIR / "config.yaml"))
 BROKERS_PATH = Path(os.environ.get("EW_BROKERS", BASE_DIR / "brokers.yaml"))
 DELETIONS_PATH = Path(os.environ.get("EW_DELETIONS", BASE_DIR / "deletions.json"))   # Account Deletions dataset build
+CA_BROKERS_PATH = Path(os.environ.get("EW_CA_BROKERS", BASE_DIR / "ca-brokers.json"))  # ca-broker-optouts dataset build
 
 
 @dataclass
@@ -118,7 +120,53 @@ def load_settings() -> Settings:
     return s
 
 
+CA_FIELDS = ("email", "phone", "requires", "timeline", "recurs", "category", "source", "verified", "link")
+
+
+def _from_ca(b: dict) -> dict:
+    """Map a ca-broker-optouts record onto Exposure Watch's broker fields."""
+    domains = b.get("domains") or []
+    out = {"id": b["id"], "name": b["name"], "domain": domains[0] if domains else "", "alt_domains": domains[1:],
+           "optout_url": b.get("url"), "method": b.get("method", "form"), "regions": ["ca"],
+           "searchable": b.get("category") == "people_search" and bool(domains), "notes": b.get("notes")}
+    if b.get("parent"):
+        out["parent"] = b["parent"]
+    out.update({k: b[k] for k in CA_FIELDS if b.get(k) is not None})
+    return out
+
+
+def merge_brokers(local: list[dict], ca: list[dict]) -> list[dict]:
+    """Local brokers.yaml entries win; a Canadian record for the same broker (same id or domain) only fills gaps."""
+    merged = [dict(b) for b in local]
+    by_key: dict[str, dict] = {}
+    for b in merged:
+        for k in (b["id"], b.get("domain"), *b.get("alt_domains", [])):
+            if k:
+                by_key[k.lower()] = b
+    for raw in ca:
+        c = _from_ca(raw)
+        hit = next((by_key[k] for k in (c["id"], c["domain"], *c["alt_domains"]) if k and k.lower() in by_key), None)
+        if hit is None:
+            merged.append(c)
+            for k in (c["id"], c["domain"], *c["alt_domains"]):
+                if k:
+                    by_key[k.lower()] = c
+            continue
+        hit["regions"] = sorted({*(hit.get("regions") or []), "ca"})
+        hit["alt_domains"] = [d for d in dict.fromkeys([*hit.get("alt_domains", []), c["domain"], *c["alt_domains"]])
+                              if d and d != hit.get("domain")]
+        for k, v in c.items():
+            if k not in ("id", "name", "domain", "alt_domains", "regions", "searchable") and v and not hit.get(k):
+                hit[k] = v
+    return merged
+
+
 def load_brokers() -> list[dict]:
-    if not BROKERS_PATH.exists():
-        return []
-    return (yaml.safe_load(BROKERS_PATH.read_text()) or {}).get("brokers", [])
+    local = (yaml.safe_load(BROKERS_PATH.read_text()) or {}).get("brokers", []) if BROKERS_PATH.exists() else []
+    ca = []
+    if CA_BROKERS_PATH.exists():
+        try:
+            ca = json.loads(CA_BROKERS_PATH.read_text(encoding="utf-8")).get("brokers", [])
+        except (ValueError, OSError):
+            ca = []
+    return merge_brokers(local, ca)

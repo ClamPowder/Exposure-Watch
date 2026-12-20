@@ -926,7 +926,7 @@ async function removals() {
     ${rows.map(r => `<tr>
       <td><b>${esc(r.broker.name)}</b>${r.broker.parent ? `<div class="dim" style="font-size:12.5px">${esc(r.broker.parent)}</div>` : ""}</td>
       <td style="max-width:220px" class="val">${safeUrl(r.listing_url) ? `<a href="${esc(safeUrl(r.listing_url))}" target="_blank" rel="noopener noreferrer">${esc(r.listing_url.replace(/^https?:\/\/(www\.)?/, ""))}</a>` : `<span class="dim">—</span>`}</td>
-      <td class="muted">${esc(cap(r.broker.method || "form"))}${r.broker.notes ? `<div class="dim" style="font-size:12px;max-width:220px">${esc(r.broker.notes)}</div>` : ""}</td>
+      <td class="muted">${esc(cap((r.broker.method || "form").replace("_", " ")))}${r.broker.notes ? `<div class="dim" style="font-size:12px;max-width:220px">${esc(r.broker.notes)}</div>` : ""}</td>
       <td class="muted">${fmtDate(r.found_at)}</td>
       <td class="${r.due ? "hot" : "muted"}">${r.next_check ? esc(r.next_check) + (r.due ? " · due" : "") : "—"}</td>
       <td><select style="width:auto;padding:4px 8px" onchange="setRemoval(${r.id}, this.value)">
@@ -935,9 +935,18 @@ async function removals() {
         <button class="btn small" onclick="showDraft(${r.id})">Draft</button></td></tr>`).join("") || `<tr><td colspan="7" class="empty">No listings tracked yet. Name scans add brokers automatically; you can also add one below.</td></tr>`}
   </table>
   <div style="display:flex;gap:10px;margin-top:16px;align-items:end;flex-wrap:wrap" class="no-print">
-    <label style="width:260px">Track a broker manually<select id="addBroker">${brokers.filter(b => !tracked.has(b.id)).map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.regions?.includes("ca") ? " 🇨🇦" : ""}</option>`).join("")}</select></label>
+    <label style="width:260px">Track a broker manually<select id="addBroker">${brokerOptions(brokers.filter(b => !tracked.has(b.id)))}</select></label>
     <label style="flex:1;min-width:220px">Listing URL (optional)<input id="addUrl" placeholder="https://…"></label>
     <button class="btn" onclick="addRemoval()">Add</button></div></div>`;
+}
+const BROKER_GROUPS = { people_search: "People search", b2b: "Work contact databases", marketing: "Marketing lists & mail",
+  ad_tech: "Ad networks", credit: "Credit bureaus", public_records: "Voters lists", telecom: "Phone providers" };
+function brokerOptions(list) {
+  const groups = {};
+  list.forEach(b => (groups[b.category || "people_search"] ||= []).push(b));
+  return Object.keys(BROKER_GROUPS).filter(k => groups[k]).map(k => `<optgroup label="${esc(BROKER_GROUPS[k])}">${groups[k]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.regions?.includes("ca") ? " 🇨🇦" : ""}</option>`).join("")}</optgroup>`).join("");
 }
 async function setRemoval(id, st) { await api(`/api/removals/${S.id}/${id}`, { method: "POST", body: { status: st } }); toast(`Marked ${cap(st).toLowerCase()}`); await loadIdentities(); removals(); }
 async function addRemoval() { await api(`/api/removals/${S.id}`, { method: "POST", body: { broker_id: $("#addBroker").value, listing_url: $("#addUrl").value || null } }); removals(); }

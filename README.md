@@ -12,7 +12,7 @@ A self-hosted personal exposure monitor. It watches your emails, usernames, phon
 | **Online Account Discovery** | Sites your email is registered on | holehe (runs locally) | none |
 | **Phone Number Check** | Services your phone number is registered with | ignorant (runs locally) | none |
 | **Email Safety Check** | SPF / DMARC / MX on domains you own, Spamhaus DBL listing, optional reputation | DNS + EmailRep | `EMAILREP_API_KEY` optional |
-| **Your Name Online** | People-search listings and web mentions of your name | Brave Search API + `brokers.yaml` | `BRAVE_API_KEY` |
+| **Your Name Online** | People-search listings and web mentions of your name | Brave Search API + broker catalogue | `BRAVE_API_KEY` |
 | **Username Search** (weekly) | Where your usernames exist; Maigret also pulls profile data (names, locations) | WhatsMyName (built in, ~700 sites) + Maigret | none (`pip install -r requirements-extra.txt` for Maigret) |
 | **Leak & Paste Search** (weekly) | Leak files, combolists, pastes and dark-web documents naming your emails or domains (metadata only, links to intelx.io) | Intelligence X | `INTELX_API_KEY` (free account works) |
 | **Internet Exposure** | Open ports, services, CVEs and bad-reputation tags on your home IP (auto-detected; findings survive IP rotation) | Shodan host API (free lookups) or InternetDB without a key | `SHODAN_API_KEY` optional |
@@ -76,7 +76,9 @@ Name scans add brokers automatically. For each one, open the broker's opt-out pa
 - **Removed** → re-checked for 90 days. If it reappears, it's flagged **Relisted** and the finding reopens.
 - Brokers that share a parent company (e.g. PeopleConnect) are grouped, so one opt-out covers several sites.
 
-`brokers.yaml` is a starting catalogue. **Opt-out URLs change often**, so confirm each one before you rely on it, and add brokers you find. Most brokers index US records; Canadian directory listings (Canada411, 411.ca) come from your phone carrier's directory feed, so ask the carrier to unlist the number first.
+The catalogue is `brokers.yaml` (mostly US people-search sites) merged with `ca-brokers.json`, a build of [Canadian Broker Opt-Outs](https://github.com/ClamPowder/ca-broker-optouts): Canadian directories, Canada Post and CMA mailing lists, the Do Not Call List, credit-bureau marketing, work-contact databases and voters lists. Only people-search sites are searched for; add the rest from **Track a broker manually**. Where both list the same broker, `brokers.yaml` wins and the Canadian entry fills in what it lacks. Point `EW_CA_BROKERS` at a newer build to override the shipped one.
+
+**Opt-out URLs change often**, so confirm each one before you rely on it. Canadian directory listings (Canada411, 411.ca) come from your phone provider's directory feed, so ask the provider to unlist the number first.
 
 ## Account deletions
 
@@ -89,7 +91,7 @@ Online Account Discovery, Phone Number Check and Username Search add every accou
 
 For sites with no delete button, or that aren't in the directory, **Draft** writes a deletion request citing the privacy law for your identity's location: PIPEDA, Quebec's Law 25, GDPR, UK GDPR or CCPA. You can change which laws it cites. Marking it sent sets the reply deadline (30 days, or 45 under CCPA). Nothing is sent from Exposure Watch: copy it, or open it in your mail app, and send it from the address the account is under.
 
-`deletions.json` is a build of the directory. To update it, download a newer `dist/accounts.json` from Account Deletions and replace the file, or point `EW_DELETIONS` at it.
+`deletions.json` is a build of the directory. A weekly workflow opens a pull request when Account Deletions or Canadian Broker Opt-Outs publish a newer build; you can also replace the file yourself or point `EW_DELETIONS` at one.
 
 ## Alerts
 
@@ -113,6 +115,7 @@ app/
   demo.py            fictional demo data
 static/index.html    the whole UI (no build step, no external requests)
 brokers.yaml         broker catalogue
+ca-brokers.json      Canadian opt-outs (build of ClamPowder/ca-broker-optouts)
 deletions.json       account deletion directory (build of ClamPowder/Account-Deletions)
 tests/               offline tests (all APIs mocked)
 ```

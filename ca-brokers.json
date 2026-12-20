@@ -1,0 +1,393 @@
+{
+ "version": 1,
+ "count": 25,
+ "brokers": [
+  {
+   "id": "liveramp",
+   "name": "LiveRamp",
+   "category": "ad_tech",
+   "domains": [
+    "liveramp.com"
+   ],
+   "method": "form",
+   "url": "https://liveramp.com/privacy/canada-your-rights",
+   "source": "https://github.com/gary23w/f-ck_data_brokers/issues/26",
+   "verified": null
+  },
+  {
+   "id": "youradchoices-ca",
+   "name": "YourAdChoices (Canada)",
+   "category": "ad_tech",
+   "domains": [
+    "youradchoices.ca"
+   ],
+   "method": "form",
+   "url": "https://youradchoices.ca/en/tools",
+   "recurs": "Cookie-based. Repeat per browser and after clearing cookies.",
+   "notes": "Opt out of interest-based ads from participating Canadian ad networks.",
+   "source": "https://environicsanalytics.com/footer/privacy/services-privacy-policy",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "apollo",
+   "name": "Apollo.io",
+   "category": "b2b",
+   "domains": [
+    "apollo.io"
+   ],
+   "method": "form",
+   "url": "https://www.apollo.io/",
+   "requires": [
+    "email"
+   ],
+   "timeline": "Within 24 hours",
+   "notes": "Footer link \"Don't Sell My Info\"; enter your business email and confirm from the email it sends.",
+   "source": "https://joindeleteme.com/opt-out-guides/apollo-opt-out-guide/",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "rocketreach",
+   "name": "RocketReach",
+   "category": "b2b",
+   "domains": [
+    "rocketreach.co"
+   ],
+   "method": "form",
+   "url": "https://rocketreach.co/",
+   "requires": [
+    "email",
+    "listing_url"
+   ],
+   "notes": "Find your profile, claim it from the email RocketReach sends, then \"Remove My Profile\" (twice).",
+   "source": "https://joindeleteme.com/blog/rocketreach-opt-out-guide/",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "zoominfo",
+   "name": "ZoomInfo",
+   "category": "b2b",
+   "domains": [
+    "zoominfo.com"
+   ],
+   "method": "form",
+   "url": "https://www.zoominfo.com/trust-center/your-privacy",
+   "requires": [
+    "email",
+    "captcha"
+   ],
+   "timeline": "About 24 hours; customers are told to honour it within ~30 days",
+   "notes": "Use \"Request Removal\". Verify the email on your profile with a code. Removing you doesn't remove your employer's company record.",
+   "source": "https://zoominfo.com/trust-center/your-privacy",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "equifax-canada",
+   "name": "Equifax Canada",
+   "category": "credit",
+   "domains": [
+    "equifax.ca",
+    "consumer.equifax.ca"
+   ],
+   "parent": "Equifax",
+   "method": "form",
+   "url": "https://www.equifax.ca/personal/consumer-rights-complaints",
+   "requires": [
+    "id_document"
+   ],
+   "notes": "No Canadian marketing opt-out page. Use the consumer rights process (identity verification required) to withdraw consent to marketing uses. Unsubscribe links handle Equifax's own marketing emails.",
+   "source": "https://www.equifax.ca/personal/consumer-rights-complaints",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "transunion-canada",
+   "name": "TransUnion Canada",
+   "category": "credit",
+   "domains": [
+    "transunion.ca"
+   ],
+   "parent": "TransUnion",
+   "method": "email",
+   "email": "TUCPrivacy@transunion.com",
+   "requires": [
+    "id_document"
+   ],
+   "notes": "Canada has no prescreen opt-out site like the US optoutprescreen.com. Write to the Privacy Officer (3115 Harvester Road, Suite 201, Burlington ON L7N 3N8) withdrawing consent to marketing uses of your file. This doesn't remove your credit report.",
+   "source": "https://transunion.ca/legal/privacy-policy",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "canada-post-addressed",
+   "name": "Canada Post (addressed advertising list)",
+   "category": "marketing",
+   "domains": [
+    "canadapost-postescanada.ca",
+    "canadapost.ca"
+   ],
+   "parent": "Canada Post",
+   "method": "form",
+   "url": "https://www.canadapost-postescanada.ca/info/mc/personal/tools/canadacomplete/default.jsf",
+   "phone": "1-800-267-1177",
+   "timeline": "Up to 10 business days; campaigns already running can keep arriving for up to 90 days",
+   "recurs": "Covers your current address only. Resubmit after every move.",
+   "notes": "Removes you from Canada Post's own mailing list. Doesn't stop regular mail or other companies' lists.",
+   "source": "https://www.canadapost-postescanada.ca/cpc/en/support/kb/receiving/delivery-faq/how-to-stop-receiving-advertising-mail.page",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "canada-post-unaddressed",
+   "name": "Canada Post Consumers' Choice (unaddressed flyers)",
+   "category": "marketing",
+   "domains": [
+    "canadapost-postescanada.ca"
+   ],
+   "parent": "Canada Post",
+   "method": "in_person",
+   "url": "https://www.canadapost-postescanada.ca/cpc/en/personal/receiving/consumers-choice.page",
+   "notes": "Leave a visible note saying you don't want unaddressed mail (on your mailbox, or the inside lip of a community or group box). If flyers keep coming after a few weeks, open a ticket with Canada Post support.",
+   "source": "https://www.canadapost-postescanada.ca/cpc/en/support/kb/receiving/delivery-faq/how-to-stop-receiving-advertising-mail.page",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "cma-do-not-mail",
+   "name": "CMA Do Not Mail Service",
+   "category": "marketing",
+   "domains": [
+    "thecma.ca"
+   ],
+   "parent": "Canadian Marketing Association",
+   "method": "form",
+   "url": "https://www.thecma.ca/consumers/do-not-mail",
+   "email": "helpdesk@thecma.ca",
+   "notes": "Free. Reduces personally addressed marketing mail from CMA member companies, which get the list monthly. Run by AIIM for the CMA.",
+   "source": "https://www.thecma.ca/consumers/do-not-mail",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "dncl",
+   "name": "National Do Not Call List",
+   "category": "marketing",
+   "domains": [
+    "lnnte-dncl.gc.ca"
+   ],
+   "parent": "CRTC",
+   "method": "form",
+   "url": "https://www.lnnte-dncl.gc.ca/",
+   "phone": "1-866-580-3625",
+   "notes": "Free. Register home, mobile, fax or VoIP numbers against telemarketing. Doesn't cover charities, political calls or companies you deal with.",
+   "source": "https://www.thecma.ca/consumers/do-not-mail",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "environics-analytics",
+   "name": "Environics Analytics",
+   "category": "marketing",
+   "domains": [
+    "environicsanalytics.com"
+   ],
+   "parent": "Bell Canada (affiliate)",
+   "method": "email",
+   "email": "privacy@environicsanalytics.com",
+   "phone": "888-339-3304 x1498",
+   "notes": "Canada's largest marketing-analytics firm. Says it only uses de-identified and aggregate data; send a PIPEDA access request to the Chief Privacy Officer to confirm what, if anything, it holds on you.",
+   "source": "https://environicsanalytics.com/footer/privacy",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "epsilon",
+   "name": "Epsilon",
+   "category": "marketing",
+   "domains": [
+    "epsilon.com"
+   ],
+   "method": "form",
+   "url": "https://legal.epsilon.com/dsr/",
+   "source": "https://github.com/gary23w/f-ck_data_brokers/issues/26",
+   "verified": null
+  },
+  {
+   "id": "411-ca",
+   "name": "411.ca",
+   "category": "people_search",
+   "domains": [
+    "411.ca"
+   ],
+   "method": "carrier",
+   "url": "https://411.ca",
+   "notes": "Listings come from published phone directory data. Make the number unlisted with your provider, then remove the Canada411 listing. If it's still shown, send a PIPEDA deletion request through the site's contact page.",
+   "source": "https://www.offlist.me/data-removal-by-country/canada",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "411numbers-ca",
+   "name": "411Numbers",
+   "category": "people_search",
+   "domains": [
+    "411numbers.ca"
+   ],
+   "method": "none",
+   "url": "https://www.411numbers.ca",
+   "notes": "No self-serve opt-out documented. In PIPEDA finding 2019-005 the OPC found it published unlisted numbers; it agreed to remove that data and screen future listings. Send a written PIPEDA request; if ignored, file with the OPC.",
+   "source": "https://priv.gc.ca/en/opc-actions-and-decisions/investigations/investigations-into-businesses/2019/pipeda-2019-005",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "411reverselookup-ca",
+   "name": "411reverselookup.ca",
+   "category": "people_search",
+   "domains": [
+    "411reverselookup.ca"
+   ],
+   "method": "none",
+   "url": "https://www.canada411.ca/help.html?key=faq",
+   "notes": "Reverse phone lookup built on Canada411 and Yellow Pages data. Remove the Canada411 listing; it drops from here.",
+   "source": "https://www.optery.com/data-brokers/411reverselookup-ca/",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "canada411",
+   "name": "Canada411",
+   "category": "people_search",
+   "domains": [
+    "canada411.ca"
+   ],
+   "parent": "Yellow Pages",
+   "covers": [
+    "411reverselookup-ca"
+   ],
+   "method": "form",
+   "url": "https://www.canada411.ca/help.html?key=faq",
+   "requires": [
+    "email",
+    "captcha"
+   ],
+   "timeline": "Within 2 working days",
+   "notes": "Two routes. (1) Website only: the removal form linked under \"How do I remove my listing?\" asks for your name, email, the listed number, a reason and a CAPTCHA. (2) Everywhere (print, 411, site): make the number unlisted with your phone provider (fees may apply); ask them to email Canada411 to speed it up, or it takes 1-2 months.",
+   "source": "https://www.canada411.ca/help.html?key=faq",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "nuwber",
+   "name": "Nuwber",
+   "category": "people_search",
+   "domains": [
+    "nuwber.com",
+    "nuwber.ca"
+   ],
+   "method": "form",
+   "url": "https://nuwber.com/removal/link",
+   "requires": [
+    "listing_url",
+    "email"
+   ],
+   "source": "https://nuwber.com/removal/link",
+   "verified": null
+  },
+  {
+   "id": "peekyou",
+   "name": "PeekYou",
+   "category": "people_search",
+   "domains": [
+    "peekyou.com"
+   ],
+   "method": "form",
+   "url": "https://www.peekyou.com/about/contact/optout",
+   "timeline": "Up to 14 days",
+   "source": "https://blog.newreputation.com/remove-yourself-from-people-search-sites/",
+   "verified": null
+  },
+  {
+   "id": "radaris",
+   "name": "Radaris",
+   "category": "people_search",
+   "domains": [
+    "radaris.com",
+    "radaris.ca"
+   ],
+   "method": "form",
+   "url": "https://radaris.com/control/privacy",
+   "notes": "Covers Canadian profiles on radaris.ca.",
+   "source": "https://radaris.com/control/privacy",
+   "verified": null
+  },
+  {
+   "id": "whitepages",
+   "name": "Whitepages",
+   "category": "people_search",
+   "domains": [
+    "whitepages.com",
+    "411.com"
+   ],
+   "method": "form",
+   "url": "https://www.whitepages.com/suppression-requests",
+   "requires": [
+    "listing_url",
+    "phone_call"
+   ],
+   "timeline": "Up to 24 hours",
+   "notes": "Paste your listing URL, confirm it, pick a reason, then take an automated verification call. 411.com has no opt-out of its own and uses this form. If you won't give a number, use the help-centre request form (\"I need to edit or remove a listing\") instead.",
+   "source": "https://redact.dev/data-brokers/411-com/remove",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "elections-canada",
+   "name": "Elections Canada (National Register of Electors)",
+   "category": "public_records",
+   "domains": [
+    "elections.ca"
+   ],
+   "method": "mail",
+   "url": "https://ereg.elections.ca/",
+   "requires": [
+    "signature"
+   ],
+   "notes": "Your name, address and an ID number go to MPs, parties and candidates. Ask in writing to be removed, or to stop sharing with provincial agencies and municipalities. Removed electors get no voter card and must register to vote. You can also untick the Elections Canada box on your tax return.",
+   "source": "https://ereg.elections.ca/",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "elections-manitoba",
+   "name": "Elections Manitoba",
+   "category": "public_records",
+   "domains": [
+    "electionsmanitoba.ca",
+    "elections.mb.ca"
+   ],
+   "method": "email",
+   "url": "https://www.electionsmanitoba.ca/en/Voting/InstructionsForRemoval",
+   "email": "elections@elections.mb.ca",
+   "requires": [
+    "id_document"
+   ],
+   "notes": "Send the Voter Register Removal Form with ID copies. Anyone who votes still appears on the final voters list given to parties.",
+   "source": "https://www.electionsmanitoba.ca/en/Voting/InstructionsForRemoval",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "elections-ontario",
+   "name": "Elections Ontario",
+   "category": "public_records",
+   "domains": [
+    "elections.on.ca"
+   ],
+   "method": "form",
+   "url": "https://www.elections.on.ca/en/voting-in-ontario/voters-list/remove-voter-information-from-the-voters-list.html",
+   "requires": [
+    "id_document"
+   ],
+   "notes": "Upload one ID showing your name and home address. You can still vote, but won't get a voter card.",
+   "source": "https://www.elections.on.ca/en/voting-in-ontario/voters-list/remove-voter-information-from-the-voters-list.html",
+   "verified": "2026-12-20"
+  },
+  {
+   "id": "carrier-unlisting",
+   "name": "Phone provider unlisted number",
+   "category": "telecom",
+   "domains": [],
+   "method": "carrier",
+   "url": "https://support.cogeco.ca/hc/en-ca/articles/360059892993-How-do-I-remove-my-name-and-Home-Phone-number-from-the-directory",
+   "notes": "The root fix for Canada411, 411.ca and print directories: ask your home-phone provider for an unlisted number (often a monthly fee). It doesn't reach sites that already copied the listing; remove those directly.",
+   "source": "https://support.cogeco.ca/hc/en-ca/articles/360059892993-How-do-I-remove-my-name-and-Home-Phone-number-from-the-directory",
+   "verified": "2026-12-20"
+  }
+ ]
+}

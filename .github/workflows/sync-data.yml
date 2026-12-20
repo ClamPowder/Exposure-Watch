@@ -1,0 +1,30 @@
+name: sync datasets
+on:
+  schedule:
+    - cron: "23 13 * * 1"   # Mondays, after both dataset repos' weekly link checks
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download latest builds
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/ClamPowder/Account-Deletions/main/dist/accounts.json -o deletions.json
+          curl -fsSL https://raw.githubusercontent.com/ClamPowder/ca-broker-optouts/main/dist/brokers.json -o ca-brokers.json
+          python -c "import json; [json.load(open(f)) for f in ('deletions.json', 'ca-brokers.json')]"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt -r requirements-dev.txt && python -m pytest -q
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync-datasets
+          title: "Sync Account Deletions and Canadian broker datasets"
+          commit-message: "Sync datasets"
+          body: Latest dist builds of ClamPowder/Account-Deletions and ClamPowder/ca-broker-optouts.
+          delete-branch: true
+          author: "ClamPowder <288717577+ClamPowder@users.noreply.github.com>"
+          committer: "ClamPowder <288717577+ClamPowder@users.noreply.github.com>"

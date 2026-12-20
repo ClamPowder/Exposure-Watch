@@ -17,8 +17,8 @@ def draft_request(broker: dict, identity: dict, listing_url: str | None) -> dict
         f"To the {broker['name']} privacy team,",
         "",
         f"I am requesting that you delete all personal information you hold about me and suppress it from "
-        f"{broker['domain']} and any affiliated sites{(' operated by ' + broker['parent']) if broker.get('parent') else ''}, "
-        f"under {law_text}.",
+        f"{broker.get('domain') or 'your services'} and any affiliated sites"
+        f"{(' operated by ' + broker['parent']) if broker.get('parent') else ''}, under {law_text}.",
         "",
         f"Name: {identity['name']}",
     ]
