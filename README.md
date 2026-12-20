@@ -1,6 +1,6 @@
 # Exposure Watch
 
-A self-hosted personal exposure monitor. It watches your emails, usernames, phone numbers, home Wi-Fi and name across breach data, infostealer logs, people-search brokers and the open web; it ranks every finding from Critical to Info with fix steps, tracks broker opt-outs until they stick, alerts on anything new, and produces a printable report.
+A self-hosted personal exposure monitor. It watches your emails, usernames, phone numbers, home Wi-Fi and name across breach data, infostealer logs, people-search brokers and the open web; it ranks every finding from Critical to Info with fix steps, tracks broker opt-outs until they stick, walks you through deleting the accounts it finds, alerts on anything new, and produces a printable report.
 
 ## The checks
 
@@ -78,6 +78,19 @@ Name scans add brokers automatically. For each one, open the broker's opt-out pa
 
 `brokers.yaml` is a starting catalogue. **Opt-out URLs change often**, so confirm each one before you rely on it, and add brokers you find. Most brokers index US records; Canadian directory listings (Canada411, 411.ca) come from your phone carrier's directory feed, so ask the carrier to unlist the number first.
 
+## Account deletions
+
+Online Account Discovery, Phone Number Check and Username Search add every account they find to the **Deletions** tab. Each one is matched against the [Account Deletions](https://github.com/ClamPowder/Account-Deletions) directory (2,700+ sites, built on [JustDeleteMe](https://github.com/jdm-contrib/jdm)), which gives the deletion link, how hard it is, and the steps. Easy ones are listed first.
+
+- **Found** → open the deletion page and delete it, then click *I've started deleting it* (**Requested**).
+- **Requested** → the next complete account scan that no longer finds it marks it **Deleted** automatically.
+- **Deleted** → re-checked for 90 days. If it shows up again it's flagged **Reappeared** and the finding reopens. When you mark one deleted yourself, sightings in the next 30 days are ignored, since many services keep accounts for a grace period.
+- **Kept** / **Not mine** → the finding is accepted and stops counting against the score. Use *Not mine* for username matches that belong to someone else.
+
+For sites with no delete button, or that aren't in the directory, **Draft** writes a deletion request citing the privacy law for your identity's location: PIPEDA, Quebec's Law 25, GDPR, UK GDPR or CCPA. You can change which laws it cites. Marking it sent sets the reply deadline (30 days, or 45 under CCPA). Nothing is sent from Exposure Watch: copy it, or open it in your mail app, and send it from the address the account is under.
+
+`deletions.json` is a build of the directory. To update it, download a newer `dist/accounts.json` from Account Deletions and replace the file, or point `EW_DELETIONS` at it.
+
 ## Alerts
 
 Set any of `NTFY_URL` (ntfy.sh or self-hosted), `WEBHOOK_URL` (generic JSON POST), or the SMTP variables. Settings → *Send test alert* confirms it works.
@@ -95,10 +108,12 @@ app/
   scanners/          one module per check
   remediation.py     finding groups, severities, fix steps, score
   removals.py        opt-out request drafts
+  deletions.py       account deletion matching + legal request drafts
   notify.py          ntfy / webhook / SMTP
   demo.py            fictional demo data
 static/index.html    the whole UI (no build step, no external requests)
 brokers.yaml         broker catalogue
+deletions.json       account deletion directory (build of ClamPowder/Account-Deletions)
 tests/               offline tests (all APIs mocked)
 ```
 

@@ -18,6 +18,7 @@ except ImportError:
 DATA_DIR = Path(os.environ.get("EW_DATA_DIR", BASE_DIR / "data"))
 CONFIG_PATH = Path(os.environ.get("EW_CONFIG", BASE_DIR / "config.yaml"))
 BROKERS_PATH = Path(os.environ.get("EW_BROKERS", BASE_DIR / "brokers.yaml"))
+DELETIONS_PATH = Path(os.environ.get("EW_DELETIONS", BASE_DIR / "deletions.json"))   # Account Deletions dataset build
 
 
 @dataclass

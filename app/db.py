@@ -71,6 +71,22 @@ CREATE TABLE IF NOT EXISTS removals (
     notes TEXT,
     UNIQUE(identity_id, broker_id)
 );
+CREATE TABLE IF NOT EXISTS deletions (
+    id INTEGER PRIMARY KEY,
+    identity_id INTEGER NOT NULL REFERENCES identities(id) ON DELETE CASCADE,
+    site_key TEXT NOT NULL,        -- dataset site id, or the account's host when the site isn't in the dataset
+    identifier TEXT NOT NULL DEFAULT '',  -- email / phone / username the account is under
+    finding_id INTEGER REFERENCES findings(id) ON DELETE SET NULL,
+    status TEXT NOT NULL DEFAULT 'found', -- found | requested | deleted | reappeared | kept | not_mine
+    method TEXT,                   -- self_service | email | legal
+    found_at TEXT,
+    requested_at TEXT,
+    deleted_at TEXT,
+    grace_until TEXT,              -- a sighting before this date is the deletion grace period, not a reappearance
+    next_check TEXT,               -- requested: response deadline; deleted: re-check date
+    notes TEXT,
+    UNIQUE(identity_id, site_key, identifier)
+);
 CREATE TABLE IF NOT EXISTS score_history (
     identity_id INTEGER NOT NULL REFERENCES identities(id) ON DELETE CASCADE,
     day TEXT NOT NULL,

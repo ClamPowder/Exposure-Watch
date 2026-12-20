@@ -54,9 +54,11 @@ GROUPS = {
         "what": "Sites where your email or username is registered. Username matches can belong to someone else with the same handle.",
         "why": "Forgotten accounts are unmonitored, often with old passwords, and expand what leaks next time.",
         "steps": [
-            "Confirm each account is yours; delete the ones you no longer use.",
-            "For ones you keep: unique password, MFA, and check the recovery email is current.",
-            "Mark accounts you've reviewed as 'accepted' so they stop counting against your score.",
+            "Open the Deletions tab: each account has its deletion link, how hard it is, and the steps.",
+            "Start with the easy ones; for sites with no delete button, send the drafted privacy-law request.",
+            "Mark each one 'requested'. Exposure Watch marks it deleted once scans stop finding it, and flags it if it comes back.",
+            "For ones you keep: mark them 'kept', then give them a unique password, MFA and a current recovery email.",
+            "Username matches can be someone else's: mark those 'not mine'.",
         ],
     },
     "broker": {
