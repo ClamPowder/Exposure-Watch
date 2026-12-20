@@ -71,7 +71,7 @@ def main():
         ],
         "account_discovery": [
             F("account", "account", f"Account on {d}", "low", "sample.person@example.com", mask_email("sample.person@example.com"), d, url=f"https://{d}")
-            for d in ["spotify.com", "pinterest.com", "adobe.com", "wordpress.com", "imgur.com"]
+            for d in ["spotify.com", "pinterest.com", "adobe.com", "wordpress.com", "imgur.com", "vivino.com"]
         ],
         "email_safety": [
             F("email_config", "email_config", "example.org DMARC is monitor-only (p=none)", "low", "example.org", None, "example.org",
@@ -149,6 +149,13 @@ def main():
     acct = db.one("SELECT id FROM findings WHERE identity_id=? AND source='imgur.com'", (iid,))
     with db.tx() as c:
         c.execute("UPDATE findings SET status='fixed', resolved_at=?, resolved_by='user' WHERE id=?", (ago(3), acct["id"]))
+    eng.sync_deletions(iid)
+    with db.tx() as c:
+        c.execute("UPDATE deletions SET found_at=? WHERE identity_id=?", (ago(21), iid))
+    dele = {r["site_key"]: r["id"] for r in db.q("SELECT id, site_key FROM deletions WHERE identity_id=?", (iid,))}
+    for key, st in (("adobe", "requested"), ("pinterest", "deleted"), ("github", "kept"), ("chess-com", "not_mine")):
+        if key in dele:
+            eng.set_deletion_status(dele[key], st, method="self_service" if st == "requested" else None)
     eng._store_suggestions(iid, ScanResult(suggestions=[
         {"kind": "username", "value": "fitnessfan", "source": "FitTrack", "seen_with": "sample.person@example.com"},
         {"kind": "email", "value": "sp.old@example.net", "source": "PhotoShare", "seen_with": "sampleuser"},

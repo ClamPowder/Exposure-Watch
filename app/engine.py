@@ -7,6 +7,7 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+from . import deletions as dl
 from . import notify
 from .config import Settings, load_brokers
 from .db import DB, identity_row, now, today
@@ -30,6 +31,7 @@ class Engine:
         self.db = db
         self.brokers = load_brokers()
         self.broker_by_id = {b["id"]: b for b in self.brokers}
+        self.catalog = dl.Catalog.load()
         self._run_lock = threading.Lock()
         self.state = {"running": False, "identity_id": None, "check": None, "started_at": None, "last_error": None, "queued": 0}
         self._queue: list[tuple] = []
@@ -85,6 +87,7 @@ class Engine:
             summary[cls.id] = {"status": result.status, "findings": total, "new": len(new), "message": result.message}
             if cls.id == "name_online" and result.status in ("ok", "partial"):
                 self._sync_removals(identity_id, result)
+        self.sync_deletions(identity_id)
         self.snapshot_score(identity_id)
         if new_findings:
             self._alert(identity, new_findings)
@@ -164,11 +167,12 @@ class Engine:
                 key = identifier.lower()
                 n = c.execute("DELETE FROM findings WHERE identity_id=? AND lower(identifier)=?", (identity_id, key)).rowcount
                 c.execute("DELETE FROM suggestions WHERE identity_id=? AND lower(seen_with)=?", (identity_id, key))
+                c.execute("DELETE FROM deletions WHERE identity_id=? AND lower(identifier)=?", (identity_id, key))
                 c.execute("INSERT INTO events(at, identity_id, kind, message) VALUES (?,?,?,?)",
                           (now(), identity_id, "cleared", f"Cleared {n} results for {identifier}"))
             else:
                 n = c.execute("DELETE FROM findings WHERE identity_id=?", (identity_id,)).rowcount
-                for t in ("scans", "score_history", "removals", "suggestions", "events"):
+                for t in ("scans", "score_history", "removals", "deletions", "suggestions", "events"):
                     c.execute(f"DELETE FROM {t} WHERE identity_id=?", (identity_id,))
         self.snapshot_score(identity_id)
         return {"deleted": n}
@@ -196,6 +200,7 @@ class Engine:
                 c.execute("UPDATE OR IGNORE findings SET identity_id=?, fingerprint=? WHERE id=?", (new_id, fp, r["id"]))
             c.execute("DELETE FROM findings WHERE identity_id=? AND lower(identifier)=?", (identity_id, key))  # dupes left behind
             c.execute("UPDATE suggestions SET identity_id=? WHERE identity_id=? AND lower(seen_with)=?", (new_id, identity_id, key))
+            c.execute("UPDATE OR IGNORE deletions SET identity_id=? WHERE identity_id=? AND lower(identifier)=?", (new_id, identity_id, key))
             for iid, msg in ((identity_id, f"Moved {identifier} to its own identity"), (new_id, f"Split from identity #{identity_id}")):
                 c.execute("INSERT INTO events(at, identity_id, kind, message) VALUES (?,?,?,?)", (now(), iid, "identifier", msg))
         self.snapshot_score(identity_id)
@@ -296,6 +301,81 @@ class Engine:
             c.execute("INSERT INTO events(at, identity_id, kind, message) VALUES (?,?,?,?)",
                       (ts, row["identity_id"], "removal", f"{name}: marked {status.replace('_', ' ')}"))
         self.snapshot_score(row["identity_id"])
+
+    # ------------------------------------------------------------------ account deletions
+    def sync_deletions(self, identity_id: int) -> None:
+        """Reconcile the deletions tracker with account findings.
+
+        New open account → 'found'. A 'requested' account that a complete scan no longer finds (the finding was
+        auto-resolved) → 'deleted'. A 'deleted' account seen again after its grace period → 'reappeared'.
+        """
+        ts, day = now(), today()
+        rows = self.db.q("SELECT * FROM findings WHERE identity_id=? AND kind='account' ORDER BY last_seen", (identity_id,))
+        with self.db.tx() as c:
+            for f in rows:
+                site = self.catalog.for_finding(f)
+                key = dl.site_key(f, site)
+                if not key:
+                    continue
+                ident = (f["identifier"] or f["value"] or "")
+                d = c.execute("SELECT * FROM deletions WHERE identity_id=? AND site_key=? AND lower(identifier)=lower(?)",
+                              (identity_id, key, ident)).fetchone()
+                name = site["name"] if site else (f["source"] or key)
+                if d is None:
+                    if f["status"] == "open":
+                        c.execute("INSERT OR IGNORE INTO deletions(identity_id, site_key, identifier, finding_id, status, found_at) "
+                                  "VALUES (?,?,?,?, 'found', ?)", (identity_id, key, ident, f["id"], f["first_seen"]))
+                    continue
+                if d["finding_id"] != f["id"] and f["status"] == "open":
+                    c.execute("UPDATE deletions SET finding_id=? WHERE id=?", (f["id"], d["id"]))
+                if d["status"] == "requested" and f["status"] == "fixed" and f["resolved_by"] == "auto":
+                    c.execute("UPDATE deletions SET status='deleted', deleted_at=?, grace_until=?, next_check=?, "
+                              "notes=COALESCE(notes,'') || ? WHERE id=?",
+                              (f["resolved_at"] or ts, None, days_from_now(RECHECK_AFTER_REMOVED),
+                               f"\n[auto] No longer found on {day}", d["id"]))
+                    c.execute("INSERT INTO events(at, identity_id, kind, message) VALUES (?,?,?,?)",
+                              (ts, identity_id, "deletion", f"Account deleted: {name} (no longer found)"))
+                elif d["status"] == "deleted" and (
+                        f["status"] == "open"   # auto-resolved finding that a scan reopened
+                        or (f["last_seen"] > (d["deleted_at"] or "") and f["last_seen"][:10] > (d["grace_until"] or ""))):
+                    c.execute("UPDATE deletions SET status='reappeared', next_check=NULL WHERE id=?", (d["id"],))
+                    c.execute("UPDATE findings SET status='open', resolved_at=NULL, resolved_by=NULL WHERE id=?", (f["id"],))
+                    c.execute("INSERT INTO events(at, identity_id, kind, message) VALUES (?,?,?,?)",
+                              (ts, identity_id, "deletion", f"Account reappeared: {name}"))
+
+    def set_deletion_status(self, deletion_id: int, status: str, notes: str | None = None, method: str | None = None,
+                            deadline_days: int | None = None):
+        d = self.db.one("SELECT * FROM deletions WHERE id=?", (deletion_id,))
+        if not d:
+            raise ValueError("deletion not found")
+        if status not in dl.STATUSES:
+            raise ValueError("bad status")
+        ts = now()
+        fields: dict = {"status": status}
+        if status == "requested":
+            fields.update(requested_at=ts, next_check=days_from_now(deadline_days or 30), deleted_at=None)
+        elif status == "deleted":
+            fields.update(deleted_at=ts, grace_until=days_from_now(dl.GRACE_DAYS), next_check=days_from_now(dl.RECHECK_AFTER_DELETED))
+        elif status in ("found", "kept", "not_mine"):
+            fields.update(next_check=None)
+        if notes is not None:
+            fields["notes"] = notes
+        if method is not None:
+            fields["method"] = method
+        finding_status = {"deleted": ("fixed", "user"), "kept": ("accepted", "user"), "not_mine": ("accepted", "user"),
+                          "found": ("open", None), "reappeared": ("open", None)}.get(status)
+        sets = ", ".join(f"{k}=?" for k in fields)
+        with self.db.tx() as c:
+            c.execute(f"UPDATE deletions SET {sets} WHERE id=?", (*fields.values(), deletion_id))
+            if finding_status and d["finding_id"]:
+                st, by = finding_status
+                c.execute("UPDATE findings SET status=?, resolved_at=?, resolved_by=? WHERE id=?",
+                          (st, ts if by else None, by, d["finding_id"]))
+            site = self.catalog.by_id.get(d["site_key"])
+            label = {"not_mine": "marked not mine", "kept": "kept"}.get(status, f"marked {status}")
+            c.execute("INSERT INTO events(at, identity_id, kind, message) VALUES (?,?,?,?)",
+                      (ts, d["identity_id"], "deletion", f"{site['name'] if site else d['site_key']}: {label}"))
+        self.snapshot_score(d["identity_id"])
 
     # ------------------------------------------------------------------ scoring / alerts
     def snapshot_score(self, identity_id: int) -> int:

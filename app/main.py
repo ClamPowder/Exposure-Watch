@@ -21,7 +21,9 @@ from .db import DB, identity_row, now
 from .engine import Engine
 from .remediation import FIX_WITHIN, GROUPS, SEVERITY_ORDER, score
 from .removals import draft_request
+from . import deletions as dl
 from .scanners import SCANNER_BY_ID, SCANNERS
+from .scanners.base import mask_email
 from .scanners.phone import phone_key
 from . import passwords
 
@@ -58,6 +60,8 @@ async def lifespan(_app: FastAPI):
              *("yes" if k else "no" for k in (settings.hibp_api_key, settings.dehashed_api_key,
                                               settings.brave_api_key, settings.emailrep_api_key)))
     seed_identities()
+    for ident in db.q("SELECT id FROM identities"):   # accounts found before the Deletions tab existed
+        engine.sync_deletions(ident["id"])
     t = threading.Thread(target=engine.scheduler_loop, args=(_stop,), daemon=True, name="scheduler")
     t.start()
     yield
@@ -209,6 +213,8 @@ def list_identities():
         i = identity_row(r)
         open_f = db.q("SELECT severity FROM findings WHERE identity_id=? AND status='open'", (i["id"],))
         i["score"], i["open_findings"] = score(open_f), len(open_f)
+        i["deletions_todo"] = db.one("SELECT COUNT(*) n FROM deletions WHERE identity_id=? AND status IN ('found','reappeared')",
+                                     (i["id"],))["n"]
         out.append(i)
     return out
 
@@ -349,6 +355,8 @@ def overview(identity_id: int, days: int = 30):
                    (identity_id, since[:10]))
     events = db.q("SELECT * FROM events WHERE identity_id=? ORDER BY id DESC LIMIT 25", (identity_id,))
     removals = db.q("SELECT status, COUNT(*) n FROM removals WHERE identity_id=? GROUP BY status", (identity_id,))
+    engine.sync_deletions(identity_id)
+    dels = db.q("SELECT status, COUNT(*) n FROM deletions WHERE identity_id=? GROUP BY status", (identity_id,))
     return {
         "identity": ident,
         "score": score(open_f),
@@ -360,6 +368,7 @@ def overview(identity_id: int, days: int = 30):
         "history": history,
         "events": events,
         "removals": {r["status"]: r["n"] for r in removals},
+        "deletions": {r["status"]: r["n"] for r in dels},
         "scans": scan_status(identity_id),
         "engine": engine.state,
     }
@@ -590,6 +599,92 @@ def removal_draft(identity_id: int, removal_id: int):
                          get_identity(identity_id), r["listing_url"])
 
 
+# ------------------------------------------------------------------ account deletions
+DELETION_ORDER = {"reappeared": 0, "found": 1, "requested": 2, "deleted": 3, "kept": 4, "not_mine": 5}
+
+
+def site_public(site: dict | None) -> dict | None:
+    if not site:
+        return None
+    keep = ("id", "name", "url", "difficulty", "notes", "email", "privacy_email", "link", "domains")
+    out = {k: site[k] for k in keep if k in site}
+    out["domains"] = out.get("domains", [])[:3]
+    out["difficulty_text"] = dl.DIFFICULTY_TEXT.get(site.get("difficulty"))
+    return out
+
+
+@app.get("/api/deletions/meta")
+def deletions_meta():
+    m = engine.catalog.meta
+    return {"sites": len(engine.catalog.sites), "upstream": m.get("upstream"), "generic_steps": dl.GENERIC_STEPS,
+            "laws": {k: v["name"] for k, v in dl.LAWS.items()}}
+
+
+@app.get("/api/deletions/{identity_id}")
+def deletions(identity_id: int, reveal: bool = False):
+    ident = get_identity(identity_id)
+    engine.sync_deletions(identity_id)
+    rows = db.q("SELECT * FROM deletions WHERE identity_id=?", (identity_id,))
+    fids = [r["finding_id"] for r in rows if r["finding_id"]]
+    fmap = {f["id"]: f for f in db.q(f"SELECT * FROM findings WHERE id IN ({','.join('?' * len(fids))})", tuple(fids))} if fids else {}
+    today_s = datetime.now(timezone.utc).date().isoformat()
+    for r in rows:
+        f = fmap.get(r["finding_id"])
+        site = engine.catalog.by_id.get(r["site_key"]) or (engine.catalog.for_finding(f) if f else None)
+        r["site"] = site_public(site)
+        r["finding"] = public_finding(f, reveal) if f else None
+        r["display_name"] = site["name"] if site else ((f or {}).get("source") or r["site_key"])
+        r["account_url"] = (f or {}).get("url")
+        r["account_host"] = dl.host_of(r["account_url"]) or dl.host_of((f or {}).get("source"))
+        r["via"] = ((r["finding"] or {}).get("details") or {}).get("via")
+        r["username_only"] = bool(f and f["check_id"] == "username_search")
+        r["gone"] = bool(f and r["status"] in ("found", "reappeared") and f["status"] == "fixed" and f["resolved_by"] == "auto")
+        r["due"] = bool(r["next_check"] and r["next_check"] <= today_s and r["status"] in ("requested", "deleted"))
+        # the identifier is the user's own email/phone: masked like the finding unless revealed
+        if r["finding"] and r["finding"]["masked"]:
+            r["identifier"] = r["finding"]["value"]
+        elif not r["finding"] and not reveal and "@" in r["identifier"]:
+            r["identifier"] = apply_mask(r["identifier"], mask_email(r["identifier"]))
+    rows.sort(key=lambda r: (DELETION_ORDER.get(r["status"], 9), not r["due"],
+                             {"easy": 0, "medium": 1, "limited": 2, "hard": 3, "impossible": 4}.get((r["site"] or {}).get("difficulty"), 5),
+                             r["display_name"].lower()))
+    return {"rows": rows, "laws_default": dl.laws_for(ident.get("location"))}
+
+
+class DeletionUpdate(BaseModel):
+    status: str
+    notes: str | None = None
+    method: str | None = None
+    deadline_days: int | None = Field(None, ge=1, le=120)
+
+
+@app.post("/api/deletions/{identity_id}/{deletion_id}")
+def update_deletion(identity_id: int, deletion_id: int, body: DeletionUpdate):
+    if body.status not in dl.STATUSES:
+        raise HTTPException(400, "bad status")
+    if body.method is not None and body.method not in ("self_service", "email", "legal"):
+        raise HTTPException(400, "bad method")
+    if not db.one("SELECT 1 FROM deletions WHERE id=? AND identity_id=?", (deletion_id, identity_id)):
+        raise HTTPException(404)
+    engine.set_deletion_status(deletion_id, body.status, body.notes, body.method, body.deadline_days)
+    return {"ok": True}
+
+
+@app.get("/api/deletions/{identity_id}/{deletion_id}/draft")
+def deletion_draft(identity_id: int, deletion_id: int, kind: str = "auto", laws: str | None = None):
+    d = db.one("SELECT * FROM deletions WHERE id=? AND identity_id=?", (deletion_id, identity_id))
+    if not d:
+        raise HTTPException(404)
+    if kind not in ("auto", "account", "legal"):
+        raise HTTPException(400, "bad kind")
+    f = db.one("SELECT * FROM findings WHERE id=?", (d["finding_id"],)) if d["finding_id"] else None
+    site = engine.catalog.by_id.get(d["site_key"])
+    law_list = None if laws is None else [x for x in laws.split(",") if x in dl.LAWS]
+    out = dl.draft(site, get_identity(identity_id), d, f, law_list, kind)
+    out["has_account_email"] = bool(site and site.get("email"))
+    return out
+
+
 # ------------------------------------------------------------------ footprint graph
 @app.get("/api/footprint/{identity_id}")
 def footprint(identity_id: int, include_fixed: bool = False):
@@ -709,6 +804,7 @@ def report(identity_id: int, days: int = 30):
     ov = overview(identity_id, days)
     ov["findings"] = findings(identity_id, status="open", reveal=False)
     ov["removals_list"] = removals(identity_id)
+    ov["deletions_list"] = deletions(identity_id)["rows"]
     ov["period"] = {"from": (datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat(),
                     "to": datetime.now(timezone.utc).date().isoformat()}
     ov["generated"] = now()

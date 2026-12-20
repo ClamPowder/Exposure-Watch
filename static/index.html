@@ -113,7 +113,15 @@ tr:last-child td { border-bottom: 0; }
 .st-partial, .st-in_review, .st-accepted { color: var(--amber); border-color: #5a4520; }
 .st-sent, .st-running { color: var(--blue); border-color: #24405f; }
 .st-error, .st-found, .st-relisted, .st-open { color: var(--accent); border-color: #5a2a22; }
-.st-skipped, .st-not_listed { color: var(--muted); }
+.st-skipped, .st-not_listed, .st-not_mine { color: var(--muted); }
+.st-requested { color: var(--blue); border-color: #24405f; } .st-deleted { color: var(--green); border-color: #24513a; }
+.st-reappeared { color: var(--accent); border-color: #5a2a22; } .st-kept { color: var(--amber); border-color: #5a4520; }
+.diff { font-size: 12px; padding: 1px 9px; border-radius: 999px; display: inline-block; white-space: nowrap; }
+.diff-easy { background: #16301f; color: var(--green); } .diff-medium { background: #3a3020; color: var(--med); }
+.diff-hard, .diff-limited { background: #3a2520; color: var(--high); } .diff-impossible { background: #3a1d1f; color: var(--crit); }
+.diff-unknown { background: #232a36; color: var(--info); }
+.lawpick { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 4px; } .lawpick label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.lawpick input { width: auto; }
 .score-ring { display: flex; align-items: center; gap: 20px; }
 .fp-bar { display: flex; gap: 10px; align-items: center; padding: 12px 14px; margin-bottom: 10px; flex-wrap: wrap; overflow: visible; }
 .fp-bar input[type=search] { width: 320px; } .fp-bar select { width: auto; }
@@ -172,6 +180,8 @@ pre.details { background: var(--bg); border: 1px solid var(--border); border-rad
 .report .kpis b { display: block; font-size: 26px; }
 .report .muted { color: #6b7385; }
 .report .sev-critical { background: #fde3df; color: #b4271a; } .report .sev-high { background: #fde9df; color: #b4521a; }
+.report .diff-easy { background: #e3f6ea; color: #1c7a43; } .report .diff-medium { background: #fdf2dc; color: #8a5a00; }
+.report .diff-hard, .report .diff-limited { background: #fde9df; color: #b4521a; } .report .diff-impossible { background: #fde3df; color: #b4271a; } .report .diff-unknown { background: #eceef2; color: #4d5566; }
 .report .sev-medium { background: #fdf2dc; color: #8a5a00; } .report .sev-low { background: #e2eefc; color: #1d5bb3; } .report .sev-info { background: #eceef2; color: #4d5566; }
 .report .val { color: #b4271a; }
 .page-break { break-before: page; }
@@ -215,6 +225,7 @@ const VIEWS = [
   ["passwords", "Passwords", "M7 11V7a5 5 0 0110 0v4M5 11h14v10H5zM12 15v2"],
   ["footprint", "Footprint", "M12 5a2 2 0 100-4 2 2 0 000 4zM5 21a2 2 0 100-4 2 2 0 000 4zM19 21a2 2 0 100-4 2 2 0 000 4zM12 5v7m0 0l-6 6m6-6l6 6"],
   ["removals", "Removals", "M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"],
+  ["deletions", "Deletions", "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM17 8l5 5m0-5l-5 5"],
   ["report", "Report", "M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"],
   ["identities", "Identities", "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"],
   ["settings", "Settings", "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003 15H3a2 2 0 110-4h.1a1.7 1.7 0 001.2-2.9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0010 4.1V4a2 2 0 114 0v.1a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"],
@@ -321,7 +332,7 @@ function sharedWith(ident) {
 function navRender(view) {
   const ident = S.identities.find(i => i.id === S.id);
   $("#nav").innerHTML = VIEWS.map(([id, label, icon]) =>
-    `<a href="#/${id}${S.id ? `?id=${S.id}` : ""}" class="${id === view ? "active" : ""}">${svgIcon(icon)}${label}${id === "findings" && ident?.open_findings ? `<span class="count">${ident.open_findings}</span>` : ""}</a>`).join("");
+    `<a href="#/${id}${S.id ? `?id=${S.id}` : ""}" class="${id === view ? "active" : ""}">${svgIcon(icon)}${label}${id === "findings" && ident?.open_findings ? `<span class="count">${ident.open_findings}</span>` : ""}${id === "deletions" && ident?.deletions_todo ? `<span class="count">${ident.deletions_todo}</span>` : ""}</a>`).join("");
   $("#sidefoot").innerHTML = S.settings.auth ? "Signed in · basic auth" : "Localhost only (no APP_PASSWORD)";
 }
 async function route() {
@@ -330,7 +341,7 @@ async function route() {
   if (want && S.identities.some(i => i.id === want)) setIdentity(want);
   navRender(view);
   if (!S.id && !["identities", "settings"].includes(view)) { go("identities"); return; }
-  const fn = { dashboard, findings, scans, passwords, footprint, removals, report, identities, settings }[view] || dashboard;
+  const fn = { dashboard, findings, scans, passwords, footprint, removals, deletions, report, identities, settings }[view] || dashboard;
   $("#main").innerHTML = `<div class="empty">Loading…</div>`;
   try { await fn(); } catch (e) { $("#main").innerHTML = `<div class="card">Couldn't load this view: ${esc(e.message)}</div>`; }
 }
@@ -941,6 +952,101 @@ async function showDraft(id) {
       ${safeUrl(d.optout_url) ? `<a class="btn" href="${esc(safeUrl(d.optout_url))}" target="_blank" rel="noopener noreferrer">Open opt-out page ↗</a>` : ""}</div>`);
 }
 
+// ---------------------------------------------------------------- account deletions
+const DEL_STATUSES = ["found", "requested", "deleted", "reappeared", "kept", "not_mine"];
+const DEL_FILTERS = [["todo", "To do", r => ["found", "reappeared"].includes(r.status)], ["requested", "Requested", r => r.status === "requested"],
+  ["deleted", "Deleted", r => r.status === "deleted"], ["kept", "Kept / not mine", r => ["kept", "not_mine"].includes(r.status)], ["all", "All", () => true]];
+const diffPill = d => `<span class="diff diff-${esc(d || "unknown")}">${esc(d ? cap(d) : "Not in directory")}</span>`;
+// Notes come from the dataset: escape everything, then turn [text](https://…) into links.
+const mdLinks = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${a}</a>`);
+async function deletions() {
+  S.delFilter ||= "todo";
+  const [{ rows, laws_default }, meta] = await Promise.all([api(`/api/deletions/${S.id}${S.reveal ? "?reveal=true" : ""}`), S.delMeta || api("/api/deletions/meta")]);
+  S.delMeta = meta; S.delRows = rows; S.delLaws = laws_default;
+  const n = k => rows.filter(DEL_FILTERS.find(f => f[0] === k)[2]).length;
+  const show = rows.filter(DEL_FILTERS.find(f => f[0] === S.delFilter)[2]);
+  $("#main").innerHTML = header("Account deletions", `Every account the scans found under your emails, phones and usernames, with how to close it. Accounts you've asked to delete are marked deleted once a scan stops finding them, and flagged if they come back. Directory: ${meta.sites.toLocaleString()} sites.`, revealBtn()) + `
+  <div class="grid g4" style="margin-bottom:20px">
+    ${[["To delete", n("todo"), "var(--accent)"], ["Requested", n("requested"), "var(--blue)"], ["Deleted", n("deleted"), "var(--green)"], ["Kept / not mine", n("kept"), "var(--muted)"]]
+      .map(([l, v, c]) => `<div class="card kpi"><div class="label">${l}</div><div class="num" style="color:${c}">${v}</div></div>`).join("")}</div>
+  ${rows.some(r => r.status === "reappeared") ? `<div class="banner" style="background:#3a2320;border-color:#5a2a22">${rows.filter(r => r.status === "reappeared").length} deleted account(s) showed up again. Check whether the site restored it, or whether you signed back in.</div>` : ""}
+  <div class="card">
+  <div class="chips">${DEL_FILTERS.map(([k, l]) => `<button class="chip ${S.delFilter === k ? "on" : ""}" onclick="S.delFilter='${k}';deletions()">${l} (${n(k)})</button>`).join("")}</div>
+  <table>
+    <tr><th>Site</th><th>Account</th><th>How hard</th><th>Next check</th><th>Status</th><th></th></tr>
+    ${show.map(r => `<tr>
+      <td><b>${esc(r.display_name)}</b>${r.account_host && r.account_host !== r.display_name.toLowerCase() ? `<div class="dim" style="font-size:12.5px">${esc(r.account_host)}</div>` : ""}
+        ${r.site?.link?.status === "dead" ? `<div class="hot" style="font-size:12px">Deletion link looked broken on ${esc(r.site.link.checked)}</div>` : ""}</td>
+      <td style="max-width:260px">${r.finding ? valueCell(r.finding) : `<span class="val">${esc(r.identifier || "—")}</span>`}
+        <div class="dim" style="font-size:12px;white-space:normal">${esc([].concat(r.via || []).join(", "))}${r.username_only ? " · username match: check it's yours" : ""}${r.gone ? " · not found in latest scan" : ""}</div></td>
+      <td>${diffPill(r.site?.difficulty)}</td>
+      <td class="${r.due ? "hot" : "muted"}">${r.next_check && ["requested", "deleted"].includes(r.status) ? esc(r.next_check) + (r.due ? (r.status === "requested" ? " · overdue" : " · due") : "") : "—"}</td>
+      <td><select style="width:auto;padding:4px 8px" onchange="setDeletion(${r.id}, this.value)">
+        ${DEL_STATUSES.map(s => `<option value="${s}" ${r.status === s ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></td>
+      <td style="text-align:right;white-space:nowrap">${safeUrl(r.site?.url) ? `<a class="btn small" href="${esc(safeUrl(r.site.url))}" target="_blank" rel="noopener noreferrer">Delete ↗</a>` : ""}
+        <button class="btn small" onclick="openDeletion(${r.id})">Steps</button>
+        <button class="btn small" onclick="showDeletionDraft(${r.id})">Draft</button></td></tr>`).join("")
+      || `<tr><td colspan="6" class="empty">${rows.length ? "Nothing here." : "No accounts found yet. Online Account Discovery, Phone Number Check and Username Search add them."}</td></tr>`}
+  </table>
+  <p class="dim" style="font-size:12.5px;margin:14px 0 0">Deletion links from <a href="https://github.com/ClamPowder/Account-Deletions" target="_blank" rel="noopener noreferrer">Account Deletions</a>, built on <a href="https://justdeleteme.xyz" target="_blank" rel="noopener noreferrer">JustDeleteMe</a>${meta.upstream?.committed_at ? ` (${esc(meta.upstream.committed_at.slice(0, 10))})` : ""}.</p></div>`;
+}
+async function setDeletion(id, st, extra = {}) {
+  await api(`/api/deletions/${S.id}/${id}`, { method: "POST", body: { status: st, ...extra } });
+  toast(`Marked ${cap(st).toLowerCase()}`); closeDrawer(); await loadIdentities(); deletions();
+}
+function openDeletion(id) {
+  const r = S.delRows.find(x => x.id === id), s = r.site;
+  const steps = s ? null : S.delMeta.generic_steps;
+  openDrawer(`<div class="muted">Delete account</div><h3>${esc(r.display_name)}</h3>
+    <div style="margin:6px 0 14px">${diffPill(s?.difficulty)} ${status(r.status)}</div>
+    ${r.username_only ? `<div class="banner">Found by username only. Open the profile and check it's really yours before deleting anything.</div>` : ""}
+    ${s ? `<p>${esc(s.difficulty_text || "")}</p>${s.notes ? `<p class="muted">${mdLinks(s.notes)}</p>` : ""}
+      ${s.link?.status === "dead" ? `<p class="hot">This link failed the last check (${esc(s.link.checked)}). Look for the setting in your account instead.</p>` : ""}
+      ${s.email ? `<p class="muted">They take deletion requests by email at <b>${esc(s.email)}</b>.</p>` : ""}`
+      : `<p class="muted">This site isn't in the deletion directory yet. The usual route:</p><ol class="steps">${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`}
+    ${safeUrl(r.account_url) && r.username_only ? `<p><a href="${esc(safeUrl(r.account_url))}" target="_blank" rel="noopener noreferrer">Open the profile ↗</a></p>` : ""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      ${safeUrl(s?.url) ? `<a class="btn primary" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">Open deletion page ↗</a>` : ""}
+      <button class="btn" onclick="showDeletionDraft(${r.id}, 'legal')">Draft privacy-law request</button>
+      ${s?.email ? `<button class="btn" onclick="showDeletionDraft(${r.id}, 'account')">Draft deletion email</button>` : ""}</div>
+    <h3 style="margin-top:22px">Where it stands</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" onclick="setDeletion(${r.id}, 'requested', {method: 'self_service'})">I've started deleting it</button>
+      <button class="btn small" onclick="setDeletion(${r.id}, 'deleted')">It's deleted</button>
+      <button class="btn small" onclick="setDeletion(${r.id}, 'kept')">Keep it</button>
+      <button class="btn small" onclick="setDeletion(${r.id}, 'not_mine')">Not mine</button></div>
+    <p class="dim" style="font-size:12.5px">After 'started', the next account scan that no longer finds it marks it deleted. Services often keep accounts for a grace period, so a sighting in the first ${30} days after you mark it deleted isn't flagged.</p>`);
+}
+async function showDeletionDraft(id, kind = "auto", laws = null) {
+  const q = new URLSearchParams({ kind }); if (laws !== null) q.set("laws", laws.join(","));
+  const d = await api(`/api/deletions/${S.id}/${id}/draft?${q}`);
+  const r = S.delRows.find(x => x.id === id);
+  const picked = new Set(laws ?? d.laws.map(l => l.id));
+  const mailto = d.to ? `mailto:${encodeURIComponent(d.to)}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}` : null;
+  openDrawer(`<div class="muted">${d.kind === "account" ? "Deletion email" : "Privacy-law deletion request"}</div><h3>${esc(r.display_name)}</h3>
+    ${d.kind === "legal" ? `<div class="muted" style="font-size:13px">Laws to cite (from your identity's location; change if needed):</div>
+      <div class="lawpick">${Object.entries(S.delMeta.laws).map(([k, name]) => `<label><input type="checkbox" value="${k}" ${picked.has(k) ? "checked" : ""} onchange="redraftDeletion(${id})">${esc(name)}</label>`).join("")}</div>
+      ${!picked.size ? `<p class="muted" style="font-size:13px">No law picked: the request asks politely without citing one.</p>` : ""}` : ""}
+    ${d.has_account_email && d.kind === "legal" ? `<p class="muted" style="font-size:13px">This site also takes plain deletion emails. <a href="#" onclick="showDeletionDraft(${id}, 'account');return false">Use that instead</a>.</p>` : ""}
+    <label style="margin-top:10px">To<input id="draftTo" value="${esc(d.to || "")}" placeholder="Privacy contact from the site's privacy policy"></label>
+    ${!d.to && safeUrl(d.privacy_search) ? `<div class="dim" style="font-size:12.5px;margin-top:4px">No contact on file. <a href="${esc(safeUrl(d.privacy_search))}" target="_blank" rel="noopener noreferrer">Search for the privacy policy ↗</a></div>` : ""}
+    <label style="margin-top:10px">Subject<input id="draftSubj" value="${esc(d.subject)}"></label>
+    <label style="margin-top:10px">Message<textarea id="draftBody" rows="18">${esc(d.body)}</textarea></label>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" onclick="navigator.clipboard.writeText($('#draftBody').value).then(()=>toast('Copied'))">Copy</button>
+      <button class="btn" onclick="openMailDraft()">Open in mail app</button>
+      <button class="btn" onclick="setDeletion(${id}, 'requested', {method: ${jsArg(d.kind === "account" ? "email" : "legal")}, deadline_days: ${d.deadline_days}})">Mark sent · reply due in ${d.deadline_days} days</button></div>
+    <p class="dim" style="font-size:12.5px">Send it from the address the account is under, so they can match it to you. Nothing is sent from Exposure Watch.</p>`);
+}
+function redraftDeletion(id) {
+  const laws = [...document.querySelectorAll(".lawpick input:checked")].map(i => i.value);
+  showDeletionDraft(id, "legal", laws);
+}
+function openMailDraft() {
+  const to = $("#draftTo").value.trim();
+  location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent($("#draftSubj").value)}&body=${encodeURIComponent($("#draftBody").value)}`;
+}
+
 // ---------------------------------------------------------------- report
 async function report() {
   const days = +(hashParams().get("days") || 30);
@@ -978,6 +1084,9 @@ async function report() {
     <h2>04 · Data broker removals</h2>
     <table><tr><th>Broker</th><th>Status</th><th>Found</th><th>Next check</th></tr>
       ${r.removals_list.map(x => `<tr><td>${esc(x.broker.name)}</td><td>${esc(cap(x.status))}</td><td>${esc((x.found_at || "").slice(0, 10))}</td><td>${esc(x.next_check || "—")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No listings tracked.</td></tr>`}</table>
+    <h2>05 · Account deletions</h2>
+    <table><tr><th>Site</th><th>Difficulty</th><th>Status</th><th>Found</th><th>Next check</th></tr>
+      ${r.deletions_list.map(x => `<tr><td>${esc(x.display_name)}</td><td>${diffPill(x.site?.difficulty)}</td><td>${esc(cap(x.status))}</td><td>${esc((x.found_at || "").slice(0, 10))}</td><td>${esc(["requested", "deleted"].includes(x.status) && x.next_check ? x.next_check : "—")}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No accounts tracked.</td></tr>`}</table>
     <h2 class="page-break">Appendix · Finding groups explained</h2>
     ${r.groups.map(g => `<h3 style="margin:18px 0 4px">${esc(G[g.key].title)}</h3><p style="margin:0 0 6px">${esc(G[g.key].what)} ${esc(G[g.key].why)}</p>
       <ol style="margin:0;padding-left:20px">${G[g.key].steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`).join("") || `<p class="muted">No findings in this period.</p>`}
